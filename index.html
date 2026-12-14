@@ -222,7 +222,7 @@ function toast(m,bad){var t=$("#toast");t.textContent=m;t.className="toast"+(bad
 
 var C=window.APP_CONFIG||{},sb=null,admin=false,rowsData=[],cfg={school:"SMAN 1 Kota Gajah",tag:"Career Days",logo:""},pendingLogo=null;
 var configured=C.SUPABASE_URL&&C.SUPABASE_ANON_KEY&&C.SUPABASE_URL.indexOf("YOUR-")<0&&C.SUPABASE_ANON_KEY.indexOf("YOUR-")<0;
-if(configured){try{sb=supabase.createClient(C.https://ymfjbjuhbutjcwrtgtbl.supabase.coL,C.sb_publishable_ZCAwwTpu6aAyrvBXkb816w_mMxOHaG0)}catch(e){sb=null}}
+if(configured){try{sb=supabase.createClient(C.https://ymfjbjuhbutjcwrtgtbl.supabase.co,C.sb_publishable_ZCAwwTpu6aAyrvBXkb816w_mMxOHaG0)}catch(e){sb=null}}
 if(!sb)$("#warn").hidden=false;
 function need(){if(!sb){toast("Supabase belum terhubung. Isi config.js terlebih dahulu.",1);return false}return true}
 
