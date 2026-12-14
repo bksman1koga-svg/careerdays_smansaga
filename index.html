@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Career Days – Kehadiran Alumni</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07040f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;700&family=Orbitron:wght@700;900&display=swap">
+<style>
+:root{--bg:#07040f;--panel:#110a22;--panel2:#180e2e;--line:#3a2466;--tx:#eae4ff;--mut:#9a8cc4;--cy:#19f3ff;--mg:#ff2bd6;--yl:#ffe14a;--ok:#3dffa8;--bad:#ff5c7a;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 'Chakra Petch',system-ui,sans-serif;min-height:100vh;
+background-image:linear-gradient(rgba(25,243,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,43,214,.05) 1px,transparent 1px);background-size:44px 44px}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(60% 40% at 15% 0,rgba(255,43,214,.18),transparent),radial-gradient(50% 40% at 90% 10%,rgba(25,243,255,.14),transparent);z-index:0}
+.wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:0 18px 60px}
+header{display:flex;align-items:center;gap:14px;padding:18px 0}
+header .t{flex:1}
+#logo,#logoFb{width:52px;height:52px;border:1px solid var(--cy);box-shadow:0 0 14px rgba(25,243,255,.5);object-fit:cover;background:var(--panel);display:flex;align-items:center;justify-content:center;font:900 18px Orbitron,sans-serif;color:var(--cy)}
+header h2{margin:0;font-size:18px}header p{margin:0;color:var(--mut);font-size:14px}
+.chip{border:1px solid var(--ok);color:var(--ok);padding:3px 10px;font-size:13px}
+nav{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:26px}
+nav a{padding:12px 18px;color:var(--mut);text-decoration:none;white-space:nowrap;border-bottom:2px solid transparent;font-weight:500}
+nav a:hover{color:var(--tx)}nav a.on{color:var(--cy);border-color:var(--cy);text-shadow:0 0 10px var(--cy)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--yl);outline-offset:2px}
+.warn{border:1px solid var(--yl);color:var(--yl);padding:10px 14px;margin-bottom:18px;background:rgba(255,225,74,.07)}
+.hero{padding:26px 0 30px}
+.hero h1{font:900 clamp(40px,10vw,92px)/1 Orbitron,sans-serif;margin:0;color:#fff;letter-spacing:.02em;text-shadow:0 0 6px var(--mg),0 0 22px var(--mg),0 0 54px var(--mg);animation:flick 1.6s steps(1) 1}
+.hero h1 span{text-shadow:0 0 6px var(--cy),0 0 22px var(--cy),0 0 54px var(--cy)}
+.hero p{max-width:none;margin:18px 0 0;font-size:18px;line-height:1.75}.hero p+p{color:var(--mut);margin-top:10px}
+@keyframes flick{0%,18%,22%,60%,64%{opacity:.35}20%,62%,100%{opacity:1}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.stat{background:var(--panel);border:1px solid var(--line);padding:16px 18px;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.stat b{display:block;font:700 38px/1.1 Orbitron,sans-serif;color:var(--c,var(--cy));text-shadow:0 0 14px var(--c,var(--cy))}
+.stat span{color:var(--mut);font-size:14px}.stat.big{grid-column:span 2;background:var(--panel2)}
+@media(max-width:520px){.stat.big{grid-column:span 1}}
+.panel{background:var(--panel);border:1px solid var(--line);padding:22px;margin-bottom:22px}
+.panel h3{margin:0 0 14px;font:700 20px Orbitron,sans-serif;color:var(--cy)}
+.agenda{display:grid;gap:12px;margin:0}
+.agenda div{display:grid;grid-template-columns:130px 1fr;gap:10px;border-bottom:1px dashed var(--line);padding-bottom:12px}
+.agenda dt{color:var(--mg);font-weight:700}.agenda dd{margin:0}
+@media(max-width:520px){.agenda div{grid-template-columns:1fr;gap:2px}}
+.rule h3{display:flex;gap:12px;align-items:flex-start;font-size:17px;line-height:1.4}
+.rule h3 i{font-style:normal;flex:none;width:30px;height:30px;border:1px solid var(--mg);color:var(--mg);display:flex;align-items:center;justify-content:center;font-size:15px;box-shadow:0 0 10px rgba(255,43,214,.4)}
+.rule p{margin:0 0 10px}.rule ul{margin:0;padding-left:22px;display:grid;gap:8px}.rule li::marker{color:var(--cy)}.rule b{color:var(--yl);font-weight:700}
+.rule.sx{border-color:var(--mg)}
+form{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+@media(max-width:700px){form{grid-template-columns:1fr}}
+label{display:grid;gap:6px;font-size:14px;color:var(--mut)}.full{grid-column:1/-1}
+input,select{width:100%;background:#0b0618;color:var(--tx);border:1px solid var(--line);padding:11px 12px;font:inherit}
+input:focus,select:focus{border-color:var(--cy);box-shadow:0 0 0 1px var(--cy),0 0 14px rgba(25,243,255,.35)}
+.btn{background:transparent;color:var(--cy);border:1px solid var(--cy);padding:11px 22px;font:700 15px 'Chakra Petch',sans-serif;cursor:pointer;box-shadow:0 0 12px rgba(25,243,255,.3) inset,0 0 12px rgba(25,243,255,.3)}
+.btn:hover{background:var(--cy);color:#07040f}.btn:disabled{opacity:.5;cursor:wait}
+.btn.mg{color:var(--mg);border-color:var(--mg);box-shadow:0 0 12px rgba(255,43,214,.3) inset,0 0 12px rgba(255,43,214,.3)}
+.btn.mg:hover{background:var(--mg);color:#07040f}.btn.sm{padding:5px 10px;font-size:13px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tools{display:flex;gap:10px;margin-bottom:14px}.tools input{flex:1;min-width:200px}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:760px;font-size:14px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:500}
+.tag{display:inline-block;padding:2px 8px;border:1px solid var(--mg);color:var(--mg);font-size:12px}
+.empty{color:var(--mut);padding:26px;text-align:center}.note{color:var(--mut);font-size:14px;margin:0 0 14px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--ok);color:var(--ok);padding:10px 20px;z-index:9;display:none;max-width:90vw}
+.toast.bad{border-color:var(--bad);color:var(--bad)}
+.prev{display:flex;align-items:center;gap:14px}.prev img{width:80px;height:80px;object-fit:cover;border:1px solid var(--cy)}
+section[hidden],[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.hero h1{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <img id="logo" alt="Logo sekolah" hidden>
+  <div id="logoFb">CD</div>
+  <div class="t"><h2 id="hSchool">SMAN 1 Kota Gajah</h2><p id="hTag">Career Days</p></div>
+  <span class="chip" id="adminChip" hidden>Admin</span>
+</header>
+<nav id="nav">
+  <a href="#dashboard" data-v="dashboard">Dashboard</a>
+  <a href="#agenda" data-v="agenda">Agenda</a>
+  <a href="#tata-tertib" data-v="tata-tertib">Tata Tertib</a>
+  <a href="#kehadiran" data-v="kehadiran">Daftar Kehadiran</a>
+  <a href="#pengaturan" data-v="pengaturan">Pengaturan</a>
+</nav>
+<div class="warn" id="warn" hidden>Supabase belum terhubung. Isi <b>SUPABASE_URL</b> dan <b>SUPABASE_ANON_KEY</b> di file <b>config.js</b>.</div>
+
+<section id="dashboard">
+  <div class="hero">
+    <h1>CAREER <span>DAYS</span></h1>
+    <p>Halo, Rekan-Rekan Alumni! 👋</p>
+    <p>Yuk, ikut berbagi cerita seputar pengalaman kuliah, tips perjuangan beasiswa, karier profesional maupun seluk-beluk dunia kerja! Kehadiran dan cerita dari teman-teman akan sangat berarti bagi adik-adik di sekolah. Ditunggu partisipasinya, ya!</p>
+  </div>
+  <div class="grid" id="stats"></div>
+</section>
+
+<section id="agenda" hidden>
+  <div class="panel">
+    <h3>Agenda Career Days</h3>
+    <dl class="agenda">
+      <div><dt>Hari/Tanggal</dt><dd>Selasa–Rabu, 12–13 Januari 2026</dd></div>
+      <div><dt>Pukul</dt><dd>07.30 – 15.30 WIB</dd></div>
+      <div><dt>Tempat</dt><dd>Kelas &amp; Gedung Serbaguna SMAN 1 Kota Gajah</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="tata-tertib" hidden>
+  <div class="panel"><h3>Petunjuk Teknis &amp; Tata Tertib</h3><p class="note" style="margin:0">Harap dibaca sebelum hadir di SMAN 1 Kota Gajah.</p></div>
+  <div class="panel rule">
+    <h3><i>1</i>Ketentuan Barang Bawaan (Barang yang Dilarang)</h3>
+    <p>Selama berada di lingkungan sekolah, alumni dilarang keras membawa, menggunakan, maupun menunjukkan:</p>
+    <ul>
+      <li><b>Rokok dan Vape:</b> segala jenis rokok konvensional, rokok elektrik (vape/pod), korek api, serta produk tembakau lainnya (lingkungan sekolah adalah Kawasan Tanpa Rokok).</li>
+      <li><b>Minuman Keras &amp; Zat Terlarang:</b> minuman beralkohol, narkotika, psikotropika, dan zat adiktif lainnya (NAPZA).</li>
+      <li><b>Senjata &amp; Benda Berbahaya:</b> senjata tajam, senjata api, petasan, kembang api, atau benda lain yang berpotensi membahayakan keamanan.</li>
+      <li><b>Atribut Terlarang:</b> atribut organisasi/komunitas yang bertentangan dengan aturan sekolah, unsur SARA, pornografi, maupun atribut kampanye politik praktis.</li>
+    </ul>
+  </div>
+  <div class="panel rule">
+    <h3><i>2</i>Etika Berpakaian dan Penampilan</h3>
+    <ul>
+      <li>Wajib mengenakan pakaian yang sopan, rapi, dan tertutup (kemeja kampus atau almamater kampus).</li>
+      <li>Dilarang mengenakan celana pendek, celana robek (ripped jeans), pakaian ketat/transparan, serta sandal jepit.</li>
+      <li>Bagi alumni yang berambut panjang/diwarnai mencolok, diharapkan menatanya dengan rapi selama berada di area sekolah.</li>
+    </ul>
+  </div>
+  <div class="panel rule">
+    <h3><i>3</i>Etika Berinteraksi dan Konten Materi</h3>
+    <ul>
+      <li>Menjaga tutur kata yang santun dan menghindari penggunaan kata-kata kasar, umpatan, atau candaan yang merendahkan pihak tertentu.</li>
+      <li>Materi yang disampaikan berfokus pada motivasi, informasi perkuliahan, beasiswa, dan dunia kerja yang membangun semangat belajar siswa.</li>
+      <li>Dilarang mempromosikan produk komersial, pinjaman online, judi online, atau hal-hal yang merugikan siswa secara finansial maupun moral.</li>
+    </ul>
+  </div>
+  <div class="panel rule">
+    <h3><i>4</i>Ketertiban Area dan Kendaraan</h3>
+    <ul>
+      <li>Alumni wajib melapor di meja registrasi/pos keamanan saat tiba dan pulang, serta menunjukkan KTM.</li>
+      <li>Kendaraan bermotor wajib diparkir di area yang telah ditentukan panitia dan dilarang menggunakan knalpot brong (bising).</li>
+      <li>Menjaga kebersihan lingkungan sekolah dan tidak merusak fasilitas yang ada.</li>
+      <li>Sekolah tidak menyediakan lahan parkir di dalam sekolah.</li>
+    </ul>
+  </div>
+  <div class="panel rule sx">
+    <h3><i>5</i>Sanksi / Tindakan Panitia</h3>
+    <p style="margin:0">Apabila ditemukan pelanggaran terhadap ketentuan di atas, panitia bersama pihak keamanan sekolah berhak melakukan teguran secara persuasif, melarang hadir di tahun berikutnya, mengamankan barang bawaan yang dilarang selama acara berlangsung, hingga mempersilakan yang bersangkutan untuk meninggalkan area sekolah.</p>
+  </div>
+</section>
+
+<section id="kehadiran" hidden>
+  <div class="panel">
+    <h3>Isi Kehadiran</h3>
+    <form id="f" autocomplete="off">
+      <label class="full">Nama Lengkap<input name="nama" required maxlength="120"></label>
+      <label>Nomor Kartu Tanda Mahasiswa <small style="color:var(--mg)">(wajib untuk Pemateri Kelas &amp; Pemateri Beasiswa)</small><input name="ktm" inputmode="numeric" maxlength="40"></label>
+      <label>Lulus/Angkatan<select name="angkatan" id="angkatan" required></select></label>
+      <label>WhatsApp<input name="wa" type="tel" required placeholder="08xxxxxxxxxx" pattern="[0-9+][0-9 +\-]{7,18}" title="Hanya angka, 8 sampai 19 digit"></label>
+      <label>Region<select name="region" required><option value="">Pilih region</option><option>Sumatera</option><option>Jabodetabek</option><option>Jawa Barat</option><option>Jawa Tengah</option><option>Yogyakarta</option><option>Jawa Timur &amp; Bali</option></select></label>
+      <label>Jenis Perguruan Tinggi<select name="jenis" required><option value="">Pilih jenis</option><option>Universitas</option><option>UIN</option><option>Politeknik</option><option>Poltekkes</option><option>Institut</option></select></label>
+      <label>Nama Perguruan Tinggi<input name="kampus" required maxlength="150" placeholder="Contoh: Universitas Lampung"></label>
+      <label>Jurusan<input name="jurusan" required maxlength="150" placeholder="Contoh: Teknik Informatika"></label>
+      <label class="full">Keterangan<select name="ket" required><option value="">Pilih keterangan</option><option>Pemateri Kelas</option><option>Pemateri Beasiswa</option><option>Instansi Dunia Kerja</option><option>Instansi Pendidikan</option><option>Instansi Non Pendidikan</option><option>Instansi Kesehatan</option></select></label>
+      <div class="full"><button class="btn" id="send" type="submit">Kirim kehadiran</button></div>
+    </form>
+  </div>
+  <div class="panel" id="listPanel" hidden>
+    <h3>Daftar Peserta</h3>
+    <p class="note">Hanya terlihat oleh admin. Unduh data ada di menu Pengaturan.</p>
+    <div class="tools"><input id="q" placeholder="Cari nama, perguruan tinggi, jurusan, atau keterangan" aria-label="Cari peserta"></div>
+    <div class="tw"><table><thead><tr><th>Nama</th><th>KTM</th><th>Angkatan</th><th>WhatsApp</th><th>Region</th><th>Perguruan Tinggi / Jurusan</th><th>Keterangan</th><th>Aksi</th></tr></thead><tbody id="rows"></tbody></table></div>
+  </div>
+</section>
+
+<section id="pengaturan" hidden>
+  <div class="panel" id="loginBox">
+    <h3>Masuk Admin</h3>
+    <p class="note">Menu ini khusus panitia: identitas sekolah dan unduh data peserta.</p>
+    <form id="loginF">
+      <label>Email<input name="email" type="email" required autocomplete="username"></label>
+      <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
+      <div class="full"><button class="btn" type="submit">Masuk</button></div>
+    </form>
+  </div>
+  <div id="adminBox" hidden>
+    <div class="panel">
+      <h3>Identitas Sekolah</h3>
+      <form id="s">
+        <label>Nama Sekolah<input name="school" required maxlength="120"></label>
+        <label>Nama Acara<input name="tag" required maxlength="120"></label>
+        <label class="full">Logo (PNG atau JPG)<input type="file" id="file" accept="image/png,image/jpeg"></label>
+        <div class="full prev"><img id="prev" alt="Pratinjau logo" hidden><span id="prevT" style="color:var(--mut)">Belum ada logo diunggah.</span></div>
+        <div class="full row"><button class="btn" type="submit">Simpan pengaturan</button><button class="btn mg" type="button" id="rmLogo">Hapus logo</button></div>
+      </form>
+    </div>
+    <div class="panel">
+      <h3>Unduh Data Peserta</h3>
+      <p class="note">Hanya admin yang dapat mengunduh.</p>
+      <div class="row"><button class="btn mg" id="csv" type="button">Unduh CSV</button><button class="btn mg" id="xls" type="button">Unduh Excel</button><button class="btn mg" id="pdf" type="button">Unduh PDF</button></div>
+    </div>
+    <div class="panel"><div class="row"><span id="who" style="color:var(--mut)"></span><button class="btn mg sm" id="logout" type="button">Keluar</button></div></div>
+  </div>
+</section>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+<script src="config.js"></script>
+<script>
+var KET=[["Pemateri Kelas","--cy"],["Pemateri Beasiswa","--mg"],["Instansi Dunia Kerja","--yl"],["Instansi Pendidikan","--ok"],["Instansi Non Pendidikan","--cy"],["Instansi Kesehatan","--mg"]];
+var VIEWS=["dashboard","agenda","tata-tertib","kehadiran","pengaturan"];
+var $=function(s){return document.querySelector(s)};
+function esc(s){var d=document.createElement("div");d.textContent=s==null?"":s;return d.innerHTML}
+function toast(m,bad){var t=$("#toast");t.textContent=m;t.className="toast"+(bad?" bad":"");t.style.display="block";clearTimeout(t._t);t._t=setTimeout(function(){t.style.display="none"},3200)}
+
+var C=window.APP_CONFIG||{},sb=null,admin=false,rowsData=[],cfg={school:"SMAN 1 Kota Gajah",tag:"Career Days",logo:""},pendingLogo=null;
+var configured=C.SUPABASE_URL&&C.SUPABASE_ANON_KEY&&C.SUPABASE_URL.indexOf("YOUR-")<0&&C.SUPABASE_ANON_KEY.indexOf("YOUR-")<0;
+if(configured){try{sb=supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY)}catch(e){sb=null}}
+if(!sb)$("#warn").hidden=false;
+function need(){if(!sb){toast("Supabase belum terhubung. Isi config.js terlebih dahulu.",1);return false}return true}
+
+/* angkatan: mulai 2025/43 dan seterusnya */
+var sel=$("#angkatan");sel.innerHTML='<option value="">Pilih angkatan</option>';
+for(var i=1;i<14;i++){var o=document.createElement("option");o.textContent=(2024+i)+"/"+(42+i);sel.appendChild(o)}
+
+/* navigasi */
+function route(){var v=(location.hash||"#dashboard").slice(1);if(VIEWS.indexOf(v)<0)v="dashboard";
+ VIEWS.forEach(function(id){document.getElementById(id).hidden=id!==v});
+ document.querySelectorAll("#nav a").forEach(function(a){a.classList.toggle("on",a.dataset.v===v)});window.scrollTo(0,0)}
+window.addEventListener("hashchange",route);
+
+/* dashboard */
+function renderStats(s){var by=s.by_ket||{};
+ var h='<div class="stat big" style="--c:var(--cy)"><b>'+(s.total||0)+'</b><span>Total Mengisi</span></div><div class="stat big" style="--c:var(--ok)"><b>'+(s.hadir||0)+'</b><span>Hadir</span></div>';
+ KET.forEach(function(k){h+='<div class="stat" style="--c:var('+k[1]+')"><b>'+(by[k[0]]||0)+'</b><span>'+k[0]+'</span></div>'});$("#stats").innerHTML=h}
+async function loadStats(){if(!sb){renderStats({});return}
+ var r=await sb.rpc("get_stats");if(r.error){toast("Gagal memuat statistik: "+r.error.message,1);return}renderStats(r.data||{})}
+
+/* pengaturan sekolah */
+function showPrev(src){$("#prev").hidden=!src;$("#prevT").hidden=!!src;if(src)$("#prev").src=src}
+function applyCfg(){$("#hSchool").textContent=cfg.school;$("#hTag").textContent=cfg.tag;document.title=cfg.tag+" – "+cfg.school;
+ var has=!!cfg.logo;$("#logo").hidden=!has;$("#logoFb").hidden=has;if(has)$("#logo").src=cfg.logo;
+ $("#s").school.value=cfg.school;$("#s").tag.value=cfg.tag;showPrev(cfg.logo)}
+async function loadCfg(){if(!sb)return;var r=await sb.from("settings").select("school,tag,logo").eq("id",1).maybeSingle();
+ if(r.data){cfg=r.data;applyCfg()}}
+$("#file").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;
+ if(!/^image\/(png|jpeg)$/.test(f.type)){toast("Gunakan file PNG atau JPG",1);e.target.value="";return}
+ var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var s=Math.min(1,256/Math.max(im.width,im.height)),c=document.createElement("canvas");
+  c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);pendingLogo=c.toDataURL("image/png");showPrev(pendingLogo)};im.src=r.result};r.readAsDataURL(f)});
+$("#rmLogo").addEventListener("click",function(){pendingLogo="";showPrev("");$("#file").value=""});
+$("#s").addEventListener("submit",async function(e){e.preventDefault();if(!need()||!admin)return;
+ var n={id:1,school:e.target.school.value.trim(),tag:e.target.tag.value.trim(),logo:pendingLogo!==null?pendingLogo:cfg.logo};
+ var r=await sb.from("settings").upsert(n);if(r.error){toast("Gagal menyimpan: "+r.error.message,1);return}
+ cfg={school:n.school,tag:n.tag,logo:n.logo};pendingLogo=null;applyCfg();toast("Pengaturan tersimpan")});
+
+/* form kehadiran */
+function needKtm(){var k=$("#f").ket.value;return k==="Pemateri Kelas"||k==="Pemateri Beasiswa"}
+$("#f").ket.addEventListener("change",function(){$("#f").ktm.required=needKtm()});
+$("#f").addEventListener("submit",async function(e){e.preventDefault();if(!need())return;var f=e.target;
+ if(needKtm()&&!f.ktm.value.trim()){toast("Pemateri wajib mengisi Nomor Kartu Tanda Mahasiswa",1);f.ktm.focus();return}
+ var o={nama:f.nama.value.trim(),ktm:f.ktm.value.trim()||null,angkatan:f.angkatan.value,wa:f.wa.value.trim(),region:f.region.value,jenis:f.jenis.value,kampus:f.kampus.value.trim(),jurusan:f.jurusan.value.trim(),ket:f.ket.value};
+ var b=$("#send");b.disabled=true;var r=await sb.from("attendees").insert(o);b.disabled=false;
+ if(r.error){toast(r.error.code==="23514"?"Data belum sesuai ketentuan. Periksa KTM dan nomor WhatsApp.":"Gagal mengirim: "+r.error.message,1);return}
+ f.reset();f.ktm.required=false;toast("Kehadiran tersimpan. Terima kasih!");loadStats();if(admin)loadRows()});
+
+/* daftar peserta (admin) */
+async function fetchRows(){var r=await sb.from("attendees").select("*").order("created_at",{ascending:false}).limit(5000);
+ if(r.error){toast("Gagal memuat peserta: "+r.error.message,1);return []}rowsData=r.data;return r.data}
+function renderRows(){var q=$("#q").value.toLowerCase(),r=rowsData.filter(function(d){return (d.nama+d.kampus+d.jurusan+d.ket+d.region).toLowerCase().indexOf(q)>-1});
+ $("#rows").innerHTML=r.length?r.map(function(d){return '<tr><td>'+esc(d.nama)+'</td><td>'+esc(d.ktm||"-")+'</td><td>'+esc(d.angkatan)+'</td><td>'+esc(d.wa)+'</td><td>'+esc(d.region)+'</td><td>'+esc(d.jenis)+' – '+esc(d.kampus)+'<br><span style="color:var(--mut)">'+esc(d.jurusan)+'</span></td><td><span class="tag">'+esc(d.ket)+'</span></td><td><button class="btn sm" data-h="'+esc(d.id)+'">'+(d.hadir?"Hadir ✓":"Tandai hadir")+'</button> <button class="btn mg sm" data-d="'+esc(d.id)+'">Hapus</button></td></tr>'}).join(""):'<tr><td colspan="8" class="empty">Belum ada data peserta.</td></tr>'}
+async function loadRows(){await fetchRows();renderRows()}
+$("#q").addEventListener("input",renderRows);
+$("#rows").addEventListener("click",async function(e){var b=e.target.closest("button");if(!b||!admin)return;var r;
+ if(b.dataset.h){var cur=rowsData.filter(function(d){return d.id===b.dataset.h})[0];r=await sb.from("attendees").update({hadir:!(cur&&cur.hadir)}).eq("id",b.dataset.h)}
+ else if(b.dataset.d){if(b.dataset.dc!=="1"){b.dataset.dc="1";b.textContent="Yakin hapus?";return}r=await sb.from("attendees").delete().eq("id",b.dataset.d)}
+ if(r&&r.error){toast("Gagal: "+r.error.message,1);return}await loadRows();loadStats()});
+
+/* unduh data (admin saja) */
+var HD=["Nama Lengkap","No. KTM","Angkatan","WhatsApp","Region","Jenis","Perguruan Tinggi","Jurusan","Keterangan","Status","Waktu Isi"];
+function tbl(d){return d.map(function(x){return [x.nama,x.ktm||"-",x.angkatan,x.wa,x.region,x.jenis,x.kampus,x.jurusan,x.ket,x.hadir?"Hadir":"Belum",new Date(x.created_at).toLocaleString("id-ID")]})}
+function saveBlob(name,blob){var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},600)}
+async function exportData(kind){if(!admin||!need())return;var d=await fetchRows();if(!d.length){toast("Belum ada data untuk diunduh",1);return}
+ var rows=tbl(d),base="kehadiran-career-days";
+ if(kind==="csv"){var c="\ufeff"+[HD].concat(rows).map(function(r){return r.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"'}).join(",")}).join("\n");saveBlob(base+".csv",new Blob([c],{type:"text/csv;charset=utf-8"}))}
+ else if(kind==="xls"){var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([HD].concat(rows)),"Kehadiran");XLSX.writeFile(wb,base+".xlsx")}
+ else{var doc=new jspdf.jsPDF({orientation:"landscape"});doc.setFontSize(14);doc.text(cfg.tag+" - "+cfg.school,14,14);doc.autoTable({head:[HD],body:rows,startY:20,styles:{fontSize:7},headStyles:{fillColor:[255,43,214]}});doc.save(base+".pdf")}}
+$("#csv").addEventListener("click",function(){exportData("csv")});
+$("#xls").addEventListener("click",function(){exportData("xls")});
+$("#pdf").addEventListener("click",function(){exportData("pdf")});
+
+/* login admin */
+function setAdmin(v,email){admin=v;$("#adminChip").hidden=!v;$("#loginBox").hidden=v;$("#adminBox").hidden=!v;$("#listPanel").hidden=!v;
+ $("#who").textContent=v?"Masuk sebagai "+(email||"admin"):"";if(v){loadRows()}else{rowsData=[];$("#rows").innerHTML=""}}
+$("#loginF").addEventListener("submit",async function(e){e.preventDefault();if(!need())return;var f=e.target;
+ var r=await sb.auth.signInWithPassword({email:f.email.value.trim(),password:f.password.value});
+ if(r.error){toast("Login gagal: email atau password salah",1);return}f.reset();toast("Berhasil masuk sebagai admin")});
+$("#logout").addEventListener("click",async function(){if(sb)await sb.auth.signOut();toast("Anda sudah keluar")});
+
+/* init */
+route();applyCfg();renderStats({});
+if(sb){
+ sb.auth.onAuthStateChange(function(ev,s){setTimeout(function(){setAdmin(!!s,s&&s.user&&s.user.email)},0)});
+ loadCfg();loadStats();setInterval(loadStats,60000);
+}
+</script>
+</body>
+</html>
