@@ -102,7 +102,7 @@ section[hidden],[hidden]{display:none!important}
   <div class="panel">
     <h3>Agenda Career Days</h3>
     <dl class="agenda">
-      <div><dt>Hari/Tanggal</dt><dd>Selasa–Rabu, 12–13 Januari 2027</dd></div>
+      <div><dt>Hari/Tanggal</dt><dd>Selasa–Rabu, 12–13 Januari 2026</dd></div>
       <div><dt>Pukul</dt><dd>07.30 – 15.30 WIB</dd></div>
       <div><dt>Tempat</dt><dd>Kelas &amp; Gedung Serbaguna SMAN 1 Kota Gajah</dd></div>
     </dl>
@@ -157,20 +157,21 @@ section[hidden],[hidden]{display:none!important}
     <h3>Isi Kehadiran</h3>
     <form id="f" autocomplete="off">
       <label class="full">Nama Lengkap<input name="nama" required maxlength="120"></label>
-      <label>Nomor Kartu Tanda Mahasiswa <small style="color:var(--mg)">(wajib untuk Pemateri Kelas &amp; Pemateri Beasiswa)</small><input name="ktm" inputmode="numeric" maxlength="40"></label>
-      <label>Lulus/Angkatan<select name="angkatan" id="angkatan" required></select></label>
+      <label class="full">Keterangan<select name="ket" required><option value="">Pilih keterangan</option><option>Pemateri Kelas</option><option>Pemateri Beasiswa</option><option>Instansi Dunia Kerja</option><option>Instansi Pendidikan</option><option>Instansi Non Pendidikan</option><option>Instansi Kesehatan</option><option>Instansi Kedinasan</option></select></label>
+      <label class="stu">Nomor Kartu Tanda Mahasiswa <small style="color:var(--mg)">(wajib untuk Pemateri Kelas &amp; Pemateri Beasiswa)</small><input name="ktm" inputmode="numeric" maxlength="40"></label>
+      <label id="lAngS">Lulus/Angkatan<select name="angkatan" id="angkatan" required></select></label>
+      <label id="lAngI" hidden>Lulus/Angkatan (isi manual)<input name="angkatanI" maxlength="40" placeholder="Contoh: 2018 atau Angkatan 36"></label>
       <label>WhatsApp<input name="wa" type="tel" required placeholder="08xxxxxxxxxx" pattern="[0-9+][0-9 +\-]{7,18}" title="Hanya angka, 8 sampai 19 digit"></label>
-      <label>Region<select name="region" required><option value="">Pilih region</option><option>Sumatera</option><option>Jabodetabek</option><option>Jawa Barat</option><option>Jawa Tengah</option><option>Yogyakarta</option><option>Jawa Timur &amp; Bali</option></select></label>
-      <label>Jenis Perguruan Tinggi<select name="jenis" required><option value="">Pilih jenis</option><option>Universitas</option><option>UIN</option><option>Politeknik</option><option>Poltekkes</option><option>Institut</option></select></label>
-      <label>Nama Perguruan Tinggi<input name="kampus" required maxlength="150" placeholder="Contoh: Universitas Lampung"></label>
-      <label>Jurusan<input name="jurusan" required maxlength="150" placeholder="Contoh: Teknik Informatika"></label>
-      <label class="full">Keterangan<select name="ket" required><option value="">Pilih keterangan</option><option>Pemateri Kelas</option><option>Pemateri Beasiswa</option><option>Instansi Dunia Kerja</option><option>Instansi Pendidikan</option><option>Instansi Non Pendidikan</option><option>Instansi Kesehatan</option></select></label>
+      <label class="stu">Region<select name="region" required><option value="">Pilih region</option><option>Sumatera</option><option>Jabodetabek</option><option>Jawa Barat</option><option>Jawa Tengah</option><option>Yogyakarta</option><option>Jawa Timur &amp; Bali</option></select></label>
+      <label class="stu">Jenis Perguruan Tinggi<select name="jenis" required><option value="">Pilih jenis</option><option>Universitas</option><option>UIN</option><option>Politeknik</option><option>Poltekkes</option><option>Institut</option><option>Sekolah Tinggi</option></select></label>
+      <label class="stu">Nama Perguruan Tinggi<input name="kampus" required maxlength="150" placeholder="Contoh: Universitas Lampung"></label>
+      <label class="stu">Jurusan<input name="jurusan" required maxlength="150" placeholder="Contoh: Teknik Informatika"></label>
       <div class="full"><button class="btn" id="send" type="submit">Kirim kehadiran</button></div>
     </form>
   </div>
   <div class="panel" id="listPanel" hidden>
-    <h3>Daftar Peserta</h3>
-    <p class="note">Hanya terlihat oleh admin. Unduh data ada di menu Pengaturan.</p>
+    <div class="row" style="justify-content:space-between;margin-bottom:6px"><h3 style="margin:0">Daftar Peserta</h3><button class="btn mg sm" id="delAll" type="button">Hapus semua</button></div>
+    <p class="note">Hanya terlihat oleh admin. Unduh data di menu Pengaturan sebelum menghapus; data yang dihapus tidak bisa dikembalikan.</p>
     <div class="tools"><input id="q" placeholder="Cari nama, perguruan tinggi, jurusan, atau keterangan" aria-label="Cari peserta"></div>
     <div class="tw"><table><thead><tr><th>Nama</th><th>KTM</th><th>Angkatan</th><th>WhatsApp</th><th>Region</th><th>Perguruan Tinggi / Jurusan</th><th>Keterangan</th><th>Aksi</th></tr></thead><tbody id="rows"></tbody></table></div>
   </div>
@@ -214,7 +215,7 @@ section[hidden],[hidden]{display:none!important}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
 <script src="config.js"></script>
 <script>
-var KET=[["Pemateri Kelas","--cy"],["Pemateri Beasiswa","--mg"],["Instansi Dunia Kerja","--yl"],["Instansi Pendidikan","--ok"],["Instansi Non Pendidikan","--cy"],["Instansi Kesehatan","--mg"]];
+var KET=[["Pemateri Kelas","--cy"],["Pemateri Beasiswa","--mg"],["Instansi Dunia Kerja","--yl"],["Instansi Pendidikan","--ok"],["Instansi Non Pendidikan","--cy"],["Instansi Kesehatan","--mg"],["Instansi Kedinasan","--cy"]];
 var VIEWS=["dashboard","agenda","tata-tertib","kehadiran","pengaturan"];
 var $=function(s){return document.querySelector(s)};
 function esc(s){var d=document.createElement("div");d.textContent=s==null?"":s;return d.innerHTML}
@@ -262,29 +263,41 @@ $("#s").addEventListener("submit",async function(e){e.preventDefault();if(!need(
 
 /* form kehadiran */
 function needKtm(){var k=$("#f").ket.value;return k==="Pemateri Kelas"||k==="Pemateri Beasiswa"}
-$("#f").ket.addEventListener("change",function(){$("#f").ktm.required=needKtm()});
-$("#f").addEventListener("submit",async function(e){e.preventDefault();if(!need())return;var f=e.target;
+function isInst(){return $("#f").ket.value.indexOf("Instansi")===0}
+function mode(){var f=$("#f"),inst=isInst();
+ document.querySelectorAll("#f .stu").forEach(function(l){l.hidden=inst;var i=l.querySelector("input,select");if(i&&i.name!=="ktm")i.required=!inst});
+ $("#lAngS").hidden=inst;$("#lAngI").hidden=!inst;f.angkatan.required=!inst;f.angkatanI.required=inst;f.ktm.required=needKtm()}
+$("#f").ket.addEventListener("change",mode);
+$("#f").addEventListener("submit",async function(e){e.preventDefault();if(!need())return;var f=e.target,inst=isInst();
  if(needKtm()&&!f.ktm.value.trim()){toast("Pemateri wajib mengisi Nomor Kartu Tanda Mahasiswa",1);f.ktm.focus();return}
- var o={nama:f.nama.value.trim(),ktm:f.ktm.value.trim()||null,angkatan:f.angkatan.value,wa:f.wa.value.trim(),region:f.region.value,jenis:f.jenis.value,kampus:f.kampus.value.trim(),jurusan:f.jurusan.value.trim(),ket:f.ket.value};
+ var o=inst?{nama:f.nama.value.trim(),ktm:null,angkatan:f.angkatanI.value.trim(),wa:f.wa.value.trim(),region:null,jenis:null,kampus:null,jurusan:null,ket:f.ket.value}
+  :{nama:f.nama.value.trim(),ktm:f.ktm.value.trim()||null,angkatan:f.angkatan.value,wa:f.wa.value.trim(),region:f.region.value,jenis:f.jenis.value,kampus:f.kampus.value.trim(),jurusan:f.jurusan.value.trim(),ket:f.ket.value};
  var b=$("#send");b.disabled=true;var r=await sb.from("attendees").insert(o);b.disabled=false;
- if(r.error){toast(r.error.code==="23514"?"Data belum sesuai ketentuan. Periksa KTM dan nomor WhatsApp.":"Gagal mengirim: "+r.error.message,1);return}
- f.reset();f.ktm.required=false;toast("Kehadiran tersimpan. Terima kasih!");loadStats();if(admin)loadRows()});
+ if(r.error){toast(r.error.code==="23514"?"Data belum sesuai ketentuan. Periksa isian KTM, angkatan, dan WhatsApp.":"Gagal mengirim: "+r.error.message,1);return}
+ f.reset();mode();toast("Kehadiran tersimpan. Terima kasih!");loadStats();if(admin)loadRows()});
 
 /* daftar peserta (admin) */
 async function fetchRows(){var r=await sb.from("attendees").select("*").order("created_at",{ascending:false}).limit(5000);
  if(r.error){toast("Gagal memuat peserta: "+r.error.message,1);return []}rowsData=r.data;return r.data}
-function renderRows(){var q=$("#q").value.toLowerCase(),r=rowsData.filter(function(d){return (d.nama+d.kampus+d.jurusan+d.ket+d.region).toLowerCase().indexOf(q)>-1});
- $("#rows").innerHTML=r.length?r.map(function(d){return '<tr><td>'+esc(d.nama)+'</td><td>'+esc(d.ktm||"-")+'</td><td>'+esc(d.angkatan)+'</td><td>'+esc(d.wa)+'</td><td>'+esc(d.region)+'</td><td>'+esc(d.jenis)+' – '+esc(d.kampus)+'<br><span style="color:var(--mut)">'+esc(d.jurusan)+'</span></td><td><span class="tag">'+esc(d.ket)+'</span></td><td><button class="btn sm" data-h="'+esc(d.id)+'">'+(d.hadir?"Hadir ✓":"Tandai hadir")+'</button> <button class="btn mg sm" data-d="'+esc(d.id)+'">Hapus</button></td></tr>'}).join(""):'<tr><td colspan="8" class="empty">Belum ada data peserta.</td></tr>'}
+function renderRows(){var q=$("#q").value.toLowerCase(),r=rowsData.filter(function(d){return [d.nama,d.kampus,d.jurusan,d.ket,d.region].join(" ").toLowerCase().indexOf(q)>-1});
+ $("#rows").innerHTML=r.length?r.map(function(d){return '<tr><td>'+esc(d.nama)+'</td><td>'+esc(d.ktm||"-")+'</td><td>'+esc(d.angkatan)+'</td><td>'+esc(d.wa)+'</td><td>'+esc(d.region||"-")+'</td><td>'+(d.kampus?esc(d.jenis)+' – '+esc(d.kampus)+'<br><span style="color:var(--mut)">'+esc(d.jurusan)+'</span>':"-")+'</td><td><span class="tag">'+esc(d.ket)+'</span></td><td><button class="btn sm" data-h="'+esc(d.id)+'">'+(d.hadir?"Hadir ✓":"Tandai hadir")+'</button> <button class="btn mg sm" data-d="'+esc(d.id)+'">Hapus</button></td></tr>'}).join(""):'<tr><td colspan="8" class="empty">Belum ada data peserta.</td></tr>'}
 async function loadRows(){await fetchRows();renderRows()}
 $("#q").addEventListener("input",renderRows);
 $("#rows").addEventListener("click",async function(e){var b=e.target.closest("button");if(!b||!admin)return;var r;
  if(b.dataset.h){var cur=rowsData.filter(function(d){return d.id===b.dataset.h})[0];r=await sb.from("attendees").update({hadir:!(cur&&cur.hadir)}).eq("id",b.dataset.h)}
- else if(b.dataset.d){if(b.dataset.dc!=="1"){b.dataset.dc="1";b.textContent="Yakin hapus?";return}r=await sb.from("attendees").delete().eq("id",b.dataset.d)}
+ else if(b.dataset.d){if(b.dataset.dc!=="1"){b.dataset.dc="1";b.textContent="Yakin hapus?";setTimeout(function(){if(b.isConnected){b.dataset.dc="";b.textContent="Hapus"}},4000);return}r=await sb.from("attendees").delete().eq("id",b.dataset.d)}
  if(r&&r.error){toast("Gagal: "+r.error.message,1);return}await loadRows();loadStats()});
+
+$("#delAll").addEventListener("click",async function(){var b=this;if(!admin||!need())return;
+ function reset(){b.dataset.c="";b.textContent="Hapus semua"}
+ if(!rowsData.length){toast("Belum ada data untuk dihapus",1);return}
+ if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Klik lagi untuk hapus "+rowsData.length+" data";clearTimeout(b._t);b._t=setTimeout(reset,5000);return}
+ clearTimeout(b._t);reset();var r=await sb.from("attendees").delete().not("id","is",null);
+ if(r.error){toast("Gagal menghapus: "+r.error.message,1);return}toast("Semua data peserta sudah dihapus");await loadRows();loadStats()});
 
 /* unduh data (admin saja) */
 var HD=["Nama Lengkap","No. KTM","Angkatan","WhatsApp","Region","Jenis","Perguruan Tinggi","Jurusan","Keterangan","Status","Waktu Isi"];
-function tbl(d){return d.map(function(x){return [x.nama,x.ktm||"-",x.angkatan,x.wa,x.region,x.jenis,x.kampus,x.jurusan,x.ket,x.hadir?"Hadir":"Belum",new Date(x.created_at).toLocaleString("id-ID")]})}
+function tbl(d){return d.map(function(x){return [x.nama,x.ktm||"-",x.angkatan,x.wa,x.region||"-",x.jenis||"-",x.kampus||"-",x.jurusan||"-",x.ket,x.hadir?"Hadir":"Belum",new Date(x.created_at).toLocaleString("id-ID")]})}
 function saveBlob(name,blob){var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},600)}
 async function exportData(kind){if(!admin||!need())return;var d=await fetchRows();if(!d.length){toast("Belum ada data untuk diunduh",1);return}
  var rows=tbl(d),base="kehadiran-career-days";
@@ -304,7 +317,7 @@ $("#loginF").addEventListener("submit",async function(e){e.preventDefault();if(!
 $("#logout").addEventListener("click",async function(){if(sb)await sb.auth.signOut();toast("Anda sudah keluar")});
 
 /* init */
-route();applyCfg();renderStats({});
+route();applyCfg();renderStats({});mode();
 if(sb){
  sb.auth.onAuthStateChange(function(ev,s){setTimeout(function(){setAdmin(!!s,s&&s.user&&s.user.email)},0)});
  loadCfg();loadStats();setInterval(loadStats,60000);
