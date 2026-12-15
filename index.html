@@ -158,14 +158,14 @@ section[hidden],[hidden]{display:none!important}
     <form id="f" autocomplete="off">
       <label class="full">Nama Lengkap<input name="nama" required maxlength="120"></label>
       <label class="full">Keterangan<select name="ket" required><option value="">Pilih keterangan</option><option>Pemateri Kelas</option><option>Pemateri Beasiswa</option><option>Instansi Dunia Kerja</option><option>Instansi Pendidikan</option><option>Instansi Non Pendidikan</option><option>Instansi Kesehatan</option><option>Instansi Kedinasan</option></select></label>
-      <label class="stu">Nomor Kartu Tanda Mahasiswa <small style="color:var(--mg)">(wajib untuk Pemateri Kelas &amp; Pemateri Beasiswa)</small><input name="ktm" inputmode="numeric" maxlength="40"></label>
+      <label id="lKtm">Nomor Kartu Tanda Mahasiswa <small style="color:var(--mg)">(wajib untuk Pemateri Kelas &amp; Pemateri Beasiswa)</small><input name="ktm" inputmode="numeric" maxlength="40"></label>
       <label id="lAngS">Lulus/Angkatan<select name="angkatan" id="angkatan" required></select></label>
       <label id="lAngI" hidden>Lulus/Angkatan (isi manual)<input name="angkatanI" maxlength="40" placeholder="Contoh: 2018 atau Angkatan 36"></label>
       <label>WhatsApp<input name="wa" type="tel" required placeholder="08xxxxxxxxxx" pattern="[0-9+][0-9 +\-]{7,18}" title="Hanya angka, 8 sampai 19 digit"></label>
-      <label class="stu">Region<select name="region" required><option value="">Pilih region</option><option>Sumatera</option><option>Jabodetabek</option><option>Jawa Barat</option><option>Jawa Tengah</option><option>Yogyakarta</option><option>Jawa Timur &amp; Bali</option></select></label>
-      <label class="stu">Jenis Perguruan Tinggi<select name="jenis" required><option value="">Pilih jenis</option><option>Universitas</option><option>UIN</option><option>Politeknik</option><option>Poltekkes</option><option>Institut</option><option>Sekolah Tinggi</option></select></label>
-      <label class="stu">Nama Perguruan Tinggi<input name="kampus" required maxlength="150" placeholder="Contoh: Universitas Lampung"></label>
-      <label class="stu">Jurusan<input name="jurusan" required maxlength="150" placeholder="Contoh: Teknik Informatika"></label>
+      <label>Region<select name="region" required><option value="">Pilih region</option><option>Sumatera</option><option>Jabodetabek</option><option>Jawa Barat</option><option>Jawa Tengah</option><option>Yogyakarta</option><option>Jawa Timur &amp; Bali</option></select></label>
+      <label>Jenis Perguruan Tinggi<select name="jenis" required><option value="">Pilih jenis</option><option>Universitas</option><option>UIN</option><option>Politeknik</option><option>Poltekkes</option><option>Institut</option><option>Sekolah Tinggi</option></select></label>
+      <label>Nama Perguruan Tinggi<input name="kampus" required maxlength="150" placeholder="Contoh: Universitas Lampung"></label>
+      <label>Jurusan<input name="jurusan" required maxlength="150" placeholder="Contoh: Teknik Informatika"></label>
       <div class="full"><button class="btn" id="send" type="submit">Kirim kehadiran</button></div>
     </form>
   </div>
@@ -265,13 +265,12 @@ $("#s").addEventListener("submit",async function(e){e.preventDefault();if(!need(
 function needKtm(){var k=$("#f").ket.value;return k==="Pemateri Kelas"||k==="Pemateri Beasiswa"}
 function isInst(){return $("#f").ket.value.indexOf("Instansi")===0}
 function mode(){var f=$("#f"),inst=isInst();
- document.querySelectorAll("#f .stu").forEach(function(l){l.hidden=inst;var i=l.querySelector("input,select");if(i&&i.name!=="ktm")i.required=!inst});
- $("#lAngS").hidden=inst;$("#lAngI").hidden=!inst;f.angkatan.required=!inst;f.angkatanI.required=inst;f.ktm.required=needKtm()}
+ $("#lKtm").hidden=inst;$("#lAngS").hidden=inst;$("#lAngI").hidden=!inst;
+ f.angkatan.required=!inst;f.angkatanI.required=inst;f.ktm.required=needKtm()}
 $("#f").ket.addEventListener("change",mode);
 $("#f").addEventListener("submit",async function(e){e.preventDefault();if(!need())return;var f=e.target,inst=isInst();
  if(needKtm()&&!f.ktm.value.trim()){toast("Pemateri wajib mengisi Nomor Kartu Tanda Mahasiswa",1);f.ktm.focus();return}
- var o=inst?{nama:f.nama.value.trim(),ktm:null,angkatan:f.angkatanI.value.trim(),wa:f.wa.value.trim(),region:null,jenis:null,kampus:null,jurusan:null,ket:f.ket.value}
-  :{nama:f.nama.value.trim(),ktm:f.ktm.value.trim()||null,angkatan:f.angkatan.value,wa:f.wa.value.trim(),region:f.region.value,jenis:f.jenis.value,kampus:f.kampus.value.trim(),jurusan:f.jurusan.value.trim(),ket:f.ket.value};
+ var o={nama:f.nama.value.trim(),ktm:inst?null:(f.ktm.value.trim()||null),angkatan:inst?f.angkatanI.value.trim():f.angkatan.value,wa:f.wa.value.trim(),region:f.region.value,jenis:f.jenis.value,kampus:f.kampus.value.trim(),jurusan:f.jurusan.value.trim(),ket:f.ket.value};
  var b=$("#send");b.disabled=true;var r=await sb.from("attendees").insert(o);b.disabled=false;
  if(r.error){toast(r.error.code==="23514"?"Data belum sesuai ketentuan. Periksa isian KTM, angkatan, dan WhatsApp.":"Gagal mengirim: "+r.error.message,1);return}
  f.reset();mode();toast("Kehadiran tersimpan. Terima kasih!");loadStats();if(admin)loadRows()});
