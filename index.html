@@ -200,7 +200,8 @@ section[hidden],[hidden]{display:none!important}
     </div>
     <div class="panel">
       <h3>Unduh Data Peserta</h3>
-      <p class="note">Hanya admin yang dapat mengunduh.</p>
+      <p class="note" id="cnt">Hanya admin yang dapat mengunduh.</p>
+      <div class="tw" style="max-height:420px;overflow:auto;margin-bottom:16px"><table><thead><tr><th>No</th><th>Nama</th><th>KTM</th><th>Angkatan</th><th>WhatsApp</th><th>Region</th><th>Perguruan Tinggi / Jurusan</th><th>Keterangan</th><th>Status</th></tr></thead><tbody id="rows2"></tbody></table></div>
       <div class="row"><button class="btn mg" id="csv" type="button">Unduh CSV</button><button class="btn mg" id="xls" type="button">Unduh Excel</button><button class="btn mg" id="pdf" type="button">Unduh PDF</button></div>
     </div>
     <div class="panel"><div class="row"><span id="who" style="color:var(--mut)"></span><button class="btn mg sm" id="logout" type="button">Keluar</button></div></div>
@@ -280,7 +281,10 @@ async function fetchRows(){var r=await sb.from("attendees").select("*").order("c
  if(r.error){toast("Gagal memuat peserta: "+r.error.message,1);return []}rowsData=r.data;return r.data}
 function renderRows(){var q=$("#q").value.toLowerCase(),r=rowsData.filter(function(d){return [d.nama,d.kampus,d.jurusan,d.ket,d.region].join(" ").toLowerCase().indexOf(q)>-1});
  $("#rows").innerHTML=r.length?r.map(function(d){return '<tr><td>'+esc(d.nama)+'</td><td>'+esc(d.ktm||"-")+'</td><td>'+esc(d.angkatan)+'</td><td>'+esc(d.wa)+'</td><td>'+esc(d.region||"-")+'</td><td>'+(d.kampus?esc(d.jenis)+' – '+esc(d.kampus)+'<br><span style="color:var(--mut)">'+esc(d.jurusan)+'</span>':"-")+'</td><td><span class="tag">'+esc(d.ket)+'</span></td><td><button class="btn sm" data-h="'+esc(d.id)+'">'+(d.hadir?"Hadir ✓":"Tandai hadir")+'</button> <button class="btn mg sm" data-d="'+esc(d.id)+'">Hapus</button></td></tr>'}).join(""):'<tr><td colspan="8" class="empty">Belum ada data peserta.</td></tr>'}
-async function loadRows(){await fetchRows();renderRows()}
+function renderPrev(){var n=rowsData.length;
+ $("#cnt").textContent=n?"Total "+n+" peserta. Hanya admin yang dapat mengunduh.":"Belum ada data peserta. Hanya admin yang dapat mengunduh.";
+ $("#rows2").innerHTML=n?rowsData.map(function(d,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(d.nama)+'</td><td>'+esc(d.ktm||"-")+'</td><td>'+esc(d.angkatan)+'</td><td>'+esc(d.wa)+'</td><td>'+esc(d.region||"-")+'</td><td>'+(d.kampus?esc(d.jenis)+' – '+esc(d.kampus)+'<br><span style="color:var(--mut)">'+esc(d.jurusan)+'</span>':"-")+'</td><td><span class="tag">'+esc(d.ket)+'</span></td><td>'+(d.hadir?"Hadir":"Belum")+'</td></tr>'}).join(""):'<tr><td colspan="9" class="empty">Belum ada data peserta.</td></tr>'}
+async function loadRows(){await fetchRows();renderRows();renderPrev()}
 $("#q").addEventListener("input",renderRows);
 $("#rows").addEventListener("click",async function(e){var b=e.target.closest("button");if(!b||!admin)return;var r;
  if(b.dataset.h){var cur=rowsData.filter(function(d){return d.id===b.dataset.h})[0];r=await sb.from("attendees").update({hadir:!(cur&&cur.hadir)}).eq("id",b.dataset.h)}
@@ -309,18 +313,4 @@ $("#pdf").addEventListener("click",function(){exportData("pdf")});
 
 /* login admin */
 function setAdmin(v,email){admin=v;$("#adminChip").hidden=!v;$("#loginBox").hidden=v;$("#adminBox").hidden=!v;$("#listPanel").hidden=!v;
- $("#who").textContent=v?"Masuk sebagai "+(email||"admin"):"";if(v){loadRows()}else{rowsData=[];$("#rows").innerHTML=""}}
-$("#loginF").addEventListener("submit",async function(e){e.preventDefault();if(!need())return;var f=e.target;
- var r=await sb.auth.signInWithPassword({email:f.email.value.trim(),password:f.password.value});
- if(r.error){toast("Login gagal: email atau password salah",1);return}f.reset();toast("Berhasil masuk sebagai admin")});
-$("#logout").addEventListener("click",async function(){if(sb)await sb.auth.signOut();toast("Anda sudah keluar")});
-
-/* init */
-route();applyCfg();renderStats({});mode();
-if(sb){
- sb.auth.onAuthStateChange(function(ev,s){setTimeout(function(){setAdmin(!!s,s&&s.user&&s.user.email)},0)});
- loadCfg();loadStats();setInterval(loadStats,60000);
-}
-</script>
-</body>
-</html>
+ $("#who").textContent=v?"Masuk sebagai "+(email||"admin"):"";if(v){loadRows()}else{ro
