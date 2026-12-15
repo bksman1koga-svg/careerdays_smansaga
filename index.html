@@ -96,6 +96,12 @@ section[hidden],[hidden]{display:none!important}
     <p>Yuk, ikut berbagi cerita seputar pengalaman kuliah, tips perjuangan beasiswa, karier profesional maupun seluk-beluk dunia kerja! Kehadiran dan cerita dari teman-teman akan sangat berarti bagi adik-adik di sekolah. Ditunggu partisipasinya, ya!</p>
   </div>
   <div class="grid" id="stats"></div>
+  <div class="panel" style="margin-top:26px">
+    <h3>Alumni yang Sudah Mengisi</h3>
+    <p class="note" id="pcnt">Memuat data...</p>
+    <div class="tools"><input id="qp" placeholder="Cari nama, perguruan tinggi, jurusan, atau keterangan" aria-label="Cari alumni"></div>
+    <div class="tw" style="max-height:520px;overflow:auto"><table style="min-width:720px"><thead><tr><th>No</th><th>Nama</th><th>Angkatan</th><th>Region</th><th>Perguruan Tinggi / Jurusan</th><th>Keterangan</th><th>Status</th></tr></thead><tbody id="prows"></tbody></table></div>
+  </div>
 </section>
 
 <section id="agenda" hidden>
@@ -242,7 +248,13 @@ window.addEventListener("hashchange",route);
 function renderStats(s){var by=s.by_ket||{};
  var h='<div class="stat big" style="--c:var(--cy)"><b>'+(s.total||0)+'</b><span>Total Mengisi</span></div><div class="stat big" style="--c:var(--ok)"><b>'+(s.hadir||0)+'</b><span>Hadir</span></div>';
  KET.forEach(function(k){h+='<div class="stat" style="--c:var('+k[1]+')"><b>'+(by[k[0]]||0)+'</b><span>'+k[0]+'</span></div>'});$("#stats").innerHTML=h}
-async function loadStats(){if(!sb){renderStats({});return}
+var pubData=[];
+async function loadPub(){var r=await sb.rpc("get_public_list");if(r.error){$("#pcnt").textContent="Daftar alumni belum dapat dimuat.";return}pubData=r.data||[];renderPub()}
+function renderPub(){var q=$("#qp").value.toLowerCase(),r=pubData.filter(function(d){return [d.nama,d.kampus,d.jurusan,d.ket,d.region].join(" ").toLowerCase().indexOf(q)>-1});
+ $("#pcnt").textContent=pubData.length?(q?r.length+" dari "+pubData.length+" alumni":"Total "+pubData.length+" alumni sudah mengisi."):"Belum ada alumni yang mengisi.";
+ $("#prows").innerHTML=r.length?r.map(function(d,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(d.nama)+'</td><td>'+esc(d.angkatan)+'</td><td>'+esc(d.region||"-")+'</td><td>'+(d.kampus?esc(d.jenis)+' – '+esc(d.kampus)+'<br><span style="color:var(--mut)">'+esc(d.jurusan)+'</span>':"-")+'</td><td><span class="tag">'+esc(d.ket)+'</span></td><td>'+(d.hadir?"Hadir":"Belum")+'</td></tr>'}).join(""):'<tr><td colspan="7" class="empty">Tidak ada data.</td></tr>'}
+$("#qp").addEventListener("input",renderPub);
+async function loadStats(){if(!sb){renderStats({});$("#pcnt").textContent="Supabase belum terhubung.";return}loadPub();
  var r=await sb.rpc("get_stats");if(r.error){toast("Gagal memuat statistik: "+r.error.message,1);return}renderStats(r.data||{})}
 
 /* pengaturan sekolah */
@@ -313,4 +325,18 @@ $("#pdf").addEventListener("click",function(){exportData("pdf")});
 
 /* login admin */
 function setAdmin(v,email){admin=v;$("#adminChip").hidden=!v;$("#loginBox").hidden=v;$("#adminBox").hidden=!v;$("#listPanel").hidden=!v;
- $("#who").textContent=v?"Masuk sebagai "+(email||"admin"):"";if(v){loadRows()}else{ro
+ $("#who").textContent=v?"Masuk sebagai "+(email||"admin"):"";if(v){loadRows()}else{rowsData=[];$("#rows").innerHTML="";$("#rows2").innerHTML=""}}
+$("#loginF").addEventListener("submit",async function(e){e.preventDefault();if(!need())return;var f=e.target;
+ var r=await sb.auth.signInWithPassword({email:f.email.value.trim(),password:f.password.value});
+ if(r.error){toast("Login gagal: email atau password salah",1);return}f.reset();toast("Berhasil masuk sebagai admin")});
+$("#logout").addEventListener("click",async function(){if(sb)await sb.auth.signOut();toast("Anda sudah keluar")});
+
+/* init */
+route();applyCfg();renderStats({});mode();
+if(sb){
+ sb.auth.onAuthStateChange(function(ev,s){setTimeout(function(){setAdmin(!!s,s&&s.user&&s.user.email)},0)});
+ loadCfg();loadStats();setInterval(loadStats,60000);
+}
+</script>
+</body>
+</html>
