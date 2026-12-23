@@ -70,6 +70,17 @@ th,td{text-align:left;padding:12px 10px;border-bottom:1px solid rgba(79,70,229,.
 .prev{display:flex;align-items:center;gap:14px}.prev img{width:80px;height:80px;object-fit:cover;border-radius:16px;border:1px solid var(--edge)}
 section[hidden],[hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){body::before,body::after{animation:none}.btn{transition:none}}
+
+.ph2{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}.ph2 h3{margin:0!important}
+.prose h3{font-weight:800;line-height:1.35}.prose p{margin:0 0 14px;text-align:justify;line-height:1.8}.prose p:last-child{margin:0}
+.ctx p{margin:0 0 10px}.ctx ul{margin:0 0 12px;padding-left:22px;display:grid;gap:8px}.ctx li::marker{color:var(--cy)}
+.admbar{display:flex;justify-content:flex-end;margin-bottom:14px}
+table.jd{min-width:640px}.jd td.day{background:rgba(79,70,229,.1);color:var(--cy);font-weight:800}.jd td.tm{white-space:nowrap}
+dialog{border:1px solid var(--edge);border-radius:22px;padding:24px;width:min(680px,94vw);max-height:92vh;overflow:auto;background:rgba(255,255,255,.94);color:var(--tx);box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(30,27,58,.45);backdrop-filter:blur(3px)}
+dialog h3{margin:0 0 12px;font:800 20px 'Plus Jakarta Sans',sans-serif;color:var(--cy)}
+textarea{width:100%;background:rgba(255,255,255,.8);color:var(--tx);border:1px solid var(--edge);border-radius:12px;padding:12px 14px;font:inherit;font-size:14px;line-height:1.6;box-shadow:inset 0 1px 3px rgba(79,70,229,.08);resize:vertical}
+textarea:focus{border-color:var(--cy);box-shadow:0 0 0 3px rgba(79,70,229,.2)}
 </style>
 </head>
 <body>
@@ -82,6 +93,7 @@ section[hidden],[hidden]{display:none!important}
 </header>
 <nav id="nav">
   <a href="#dashboard" data-v="dashboard">Dashboard</a>
+  <a href="#sejarah" data-v="sejarah">Sejarah</a>
   <a href="#agenda" data-v="agenda">Agenda</a>
   <a href="#tata-tertib" data-v="tata-tertib">Tata Tertib</a>
   <a href="#kehadiran" data-v="kehadiran">Daftar Kehadiran</a>
@@ -104,66 +116,22 @@ section[hidden],[hidden]{display:none!important}
   </div>
 </section>
 
+<section id="sejarah" hidden><div id="ctSejarah"></div></section>
+
 <section id="agenda" hidden>
-  <div class="panel">
-    <h3>Agenda Career Days</h3>
-    <dl class="agenda">
-      <div><dt>Hari/Tanggal</dt><dd>Selasa–Rabu, 12–13 Januari 2027</dd></div>
-      <div><dt>Pukul</dt><dd>07.30 – 15.30 WIB</dd></div>
-      <div><dt>Tempat</dt><dd>Kelas &amp; Gedung Serbaguna SMAN 1 Kota Gajah</dd></div>
-    </dl>
-  </div>
+  <div id="ctAgenda"></div>
+  <div id="ctTeknis"></div>
+  <div id="ctJadwal"></div>
 </section>
 
-<section id="tata-tertib" hidden>
-  <div class="panel"><h3>Petunjuk Teknis &amp; Tata Tertib</h3><p class="note" style="margin:0">Harap dibaca sebelum hadir di SMAN 1 Kota Gajah.</p></div>
-  <div class="panel rule">
-    <h3><i>1</i>Ketentuan Barang Bawaan (Barang yang Dilarang)</h3>
-    <p>Selama berada di lingkungan sekolah, alumni dilarang keras membawa, menggunakan, maupun menunjukkan:</p>
-    <ul>
-      <li><b>Rokok dan Vape:</b> segala jenis rokok konvensional, rokok elektrik (vape/pod), korek api, serta produk tembakau lainnya (lingkungan sekolah adalah Kawasan Tanpa Rokok).</li>
-      <li><b>Minuman Keras &amp; Zat Terlarang:</b> minuman beralkohol, narkotika, psikotropika, dan zat adiktif lainnya (NAPZA).</li>
-      <li><b>Senjata &amp; Benda Berbahaya:</b> senjata tajam, senjata api, petasan, kembang api, atau benda lain yang berpotensi membahayakan keamanan.</li>
-      <li><b>Atribut Terlarang:</b> atribut organisasi/komunitas yang bertentangan dengan aturan sekolah, unsur SARA, pornografi, maupun atribut kampanye politik praktis.</li>
-    </ul>
-  </div>
-  <div class="panel rule">
-    <h3><i>2</i>Etika Berpakaian dan Penampilan</h3>
-    <ul>
-      <li>Wajib mengenakan pakaian yang sopan, rapi, dan tertutup (kemeja kampus atau almamater kampus).</li>
-      <li>Dilarang mengenakan celana pendek, celana robek (ripped jeans), pakaian ketat/transparan, serta sandal jepit.</li>
-      <li>Bagi alumni yang berambut panjang/diwarnai mencolok, diharapkan menatanya dengan rapi selama berada di area sekolah.</li>
-    </ul>
-  </div>
-  <div class="panel rule">
-    <h3><i>3</i>Etika Berinteraksi dan Konten Materi</h3>
-    <ul>
-      <li>Menjaga tutur kata yang santun dan menghindari penggunaan kata-kata kasar, umpatan, atau candaan yang merendahkan pihak tertentu.</li>
-      <li>Materi yang disampaikan berfokus pada motivasi, informasi perkuliahan, beasiswa, dan dunia kerja yang membangun semangat belajar siswa.</li>
-      <li>Dilarang mempromosikan produk komersial, pinjaman online, judi online, atau hal-hal yang merugikan siswa secara finansial maupun moral.</li>
-    </ul>
-  </div>
-  <div class="panel rule">
-    <h3><i>4</i>Ketertiban Area dan Kendaraan</h3>
-    <ul>
-      <li>Alumni wajib melapor di meja registrasi/pos keamanan saat tiba dan pulang, serta menunjukkan KTM.</li>
-      <li>Kendaraan bermotor wajib diparkir di area yang telah ditentukan panitia dan dilarang menggunakan knalpot brong (bising).</li>
-      <li>Menjaga kebersihan lingkungan sekolah dan tidak merusak fasilitas yang ada.</li>
-      <li>Sekolah tidak menyediakan lahan parkir di dalam sekolah.</li>
-    </ul>
-  </div>
-  <div class="panel rule sx">
-    <h3><i>5</i>Sanksi / Tindakan Panitia</h3>
-    <p style="margin:0">Apabila ditemukan pelanggaran terhadap ketentuan di atas, panitia bersama pihak keamanan sekolah berhak melakukan teguran secara persuasif, melarang hadir di tahun berikutnya, mengamankan barang bawaan yang dilarang selama acara berlangsung, hingga mempersilakan yang bersangkutan untuk meninggalkan area sekolah.</p>
-  </div>
-</section>
+<section id="tata-tertib" hidden><div id="ctTata"></div></section>
 
 <section id="kehadiran" hidden>
   <div class="panel">
     <h3>Isi Kehadiran</h3>
     <form id="f" autocomplete="off">
       <label class="full">Nama Lengkap<input name="nama" required maxlength="120"></label>
-      <label class="full">Keterangan<select name="ket" required><option value="">Pilih keterangan</option><option>Pemateri Kelas</option><option>Pemateri Beasiswa</option><option>Instansi Dunia Kerja</option><option>Instansi Pendidikan</option><option>Instansi Non Pendidikan</option><option>Instansi Kesehatan</option><option>Instansi Kedinasan</option></select></label>
+      <label class="full">Keterangan<select name="ket" required><option value="">Pilih keterangan</option><option value="Pemateri Kelas">Pemateri Kelas (alumni)</option><option value="Pemateri Beasiswa">Pemateri Beasiswa (alumni)</option><option value="Instansi Dunia Kerja">Pemateri Instansi Dunia Kerja</option><option value="Instansi Pendidikan">Pemateri Instansi Pendidikan</option><option value="Instansi Non Pendidikan">Pemateri Instansi Non Pendidikan</option><option value="Instansi Kesehatan">Pemateri Instansi Kesehatan</option><option value="Instansi Kedinasan">Pemateri Instansi Kedinasan</option></select></label>
       <label id="lKtm">Nomor Kartu Tanda Mahasiswa <small style="color:var(--mg)">(wajib untuk Pemateri Kelas &amp; Pemateri Beasiswa)</small><input name="ktm" inputmode="numeric" maxlength="40"></label>
       <label id="lAngS">Lulus/Angkatan<select name="angkatan" id="angkatan" required></select></label>
       <label id="lAngI" hidden>Lulus/Angkatan (isi manual)<input name="angkatanI" maxlength="40" placeholder="Contoh: 2018 atau Angkatan 36"></label>
@@ -207,13 +175,29 @@ section[hidden],[hidden]{display:none!important}
     <div class="panel">
       <h3>Unduh Data Peserta</h3>
       <p class="note" id="cnt">Hanya admin yang dapat mengunduh.</p>
-      <div class="tw" style="max-height:420px;overflow:auto;margin-bottom:16px"><table><thead><tr><th>No</th><th>Nama</th><th>KTM</th><th>Angkatan</th><th>WhatsApp</th><th>Region</th><th>Perguruan Tinggi / Jurusan</th><th>Keterangan</th><th>Status</th></tr></thead><tbody id="rows2"></tbody></table></div>
+      <div class="tw" style="max-height:420px;overflow:auto;margin-bottom:16px"><table style="min-width:900px"><thead><tr><th>No</th><th>Nama</th><th>KTM</th><th>Angkatan</th><th>WhatsApp</th><th>Region</th><th>Perguruan Tinggi / Jurusan</th><th>Keterangan</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="rows2"></tbody></table></div>
       <div class="row"><button class="btn mg" id="csv" type="button">Unduh CSV</button><button class="btn mg" id="xls" type="button">Unduh Excel</button><button class="btn mg" id="pdf" type="button">Unduh PDF</button></div>
     </div>
     <div class="panel"><div class="row"><span id="who" style="color:var(--mut)"></span><button class="btn mg sm" id="logout" type="button">Keluar</button></div></div>
   </div>
 </section>
 </div>
+<dialog id="ce"><h3 id="ceT"></h3><div id="ceB" style="display:grid;gap:12px"></div><p class="note" id="ceH" style="margin:12px 0"></p><div class="row"><button class="btn" id="ceS" type="button">Simpan</button><button class="btn mg" id="ceR" type="button">Kembalikan ke bawaan</button><button class="btn sm" id="ceX" type="button" style="background:#64748b;box-shadow:none">Batal</button></div></dialog>
+<dialog id="ed"><h3>Ubah Data Peserta</h3>
+<form id="edF" autocomplete="off">
+  <label class="full">Nama Lengkap<input name="nama" required maxlength="120"></label>
+  <label class="full">Keterangan<select name="ket" required></select></label>
+  <label>Nomor KTM<input name="ktm" maxlength="40"></label>
+  <label>Lulus/Angkatan<input name="angkatan" list="dlAng" required maxlength="40"></label>
+  <datalist id="dlAng"></datalist>
+  <label>WhatsApp<input name="wa" type="tel" required pattern="[0-9+][0-9 +\-]{7,18}" title="Hanya angka, 8 sampai 19 digit"></label>
+  <label>Region<select name="region" required></select></label>
+  <label>Jenis Perguruan Tinggi<select name="jenis" required></select></label>
+  <label>Nama Perguruan Tinggi<input name="kampus" required maxlength="150"></label>
+  <label>Jurusan<input name="jurusan" required maxlength="150"></label>
+  <label class="full">Status Kehadiran<select name="hadir"><option value="0">Belum hadir</option><option value="1">Hadir</option></select></label>
+  <div class="full row"><button class="btn" id="edS" type="submit">Simpan perubahan</button><button class="btn mg" id="edX" type="button">Batal</button></div>
+</form></dialog>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -223,7 +207,7 @@ section[hidden],[hidden]{display:none!important}
 <script src="config.js"></script>
 <script>
 var KET=[["Pemateri Kelas","--cy"],["Pemateri Beasiswa","--mg"],["Instansi Dunia Kerja","--yl"],["Instansi Pendidikan","--ok"],["Instansi Non Pendidikan","--cy"],["Instansi Kesehatan","--mg"],["Instansi Kedinasan","--cy"]];
-var VIEWS=["dashboard","agenda","tata-tertib","kehadiran","pengaturan"];
+var VIEWS=["dashboard","sejarah","agenda","tata-tertib","kehadiran","pengaturan"];
 var $=function(s){return document.querySelector(s)};
 function esc(s){var d=document.createElement("div");d.textContent=s==null?"":s;return d.innerHTML}
 function toast(m,bad){var t=$("#toast");t.textContent=m;t.className="toast"+(bad?" bad":"");t.style.display="block";clearTimeout(t._t);t._t=setTimeout(function(){t.style.display="none"},3200)}
@@ -247,12 +231,12 @@ window.addEventListener("hashchange",route);
 /* dashboard */
 function renderStats(s){var by=s.by_ket||{};
  var h='<div class="stat big" style="--c:var(--cy)"><b>'+(s.total||0)+'</b><span>Total Mengisi</span></div><div class="stat big" style="--c:var(--ok)"><b>'+(s.hadir||0)+'</b><span>Hadir</span></div>';
- KET.forEach(function(k){h+='<div class="stat" style="--c:var('+k[1]+')"><b>'+(by[k[0]]||0)+'</b><span>'+k[0]+'</span></div>'});$("#stats").innerHTML=h}
+ KET.forEach(function(k){h+='<div class="stat" style="--c:var('+k[1]+')"><b>'+(by[k[0]]||0)+'</b><span>'+kl(k[0])+'</span></div>'});$("#stats").innerHTML=h}
 var pubData=[];
 async function loadPub(){var r=await sb.rpc("get_public_list");if(r.error){$("#pcnt").textContent="Daftar alumni belum dapat dimuat.";return}pubData=r.data||[];renderPub()}
-function renderPub(){var q=$("#qp").value.toLowerCase(),r=pubData.filter(function(d){return [d.nama,d.kampus,d.jurusan,d.ket,d.region].join(" ").toLowerCase().indexOf(q)>-1});
+function renderPub(){var q=$("#qp").value.toLowerCase(),r=pubData.filter(function(d){return [d.nama,d.kampus,d.jurusan,kl(d.ket),d.region].join(" ").toLowerCase().indexOf(q)>-1});
  $("#pcnt").textContent=pubData.length?(q?r.length+" dari "+pubData.length+" alumni":"Total "+pubData.length+" alumni sudah mengisi."):"Belum ada alumni yang mengisi.";
- $("#prows").innerHTML=r.length?r.map(function(d,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(d.nama)+'</td><td>'+esc(d.angkatan)+'</td><td>'+esc(d.region||"-")+'</td><td>'+(d.kampus?esc(d.jenis)+' – '+esc(d.kampus)+'<br><span style="color:var(--mut)">'+esc(d.jurusan)+'</span>':"-")+'</td><td><span class="tag">'+esc(d.ket)+'</span></td><td>'+(d.hadir?"Hadir":"Belum")+'</td></tr>'}).join(""):'<tr><td colspan="7" class="empty">Tidak ada data.</td></tr>'}
+ $("#prows").innerHTML=r.length?r.map(function(d,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(d.nama)+'</td><td>'+esc(d.angkatan)+'</td><td>'+esc(d.region||"-")+'</td><td>'+(d.kampus?esc(d.jenis)+' – '+esc(d.kampus)+'<br><span style="color:var(--mut)">'+esc(d.jurusan)+'</span>':"-")+'</td><td><span class="tag">'+esc(kl(d.ket))+'</span></td><td>'+(d.hadir?"Hadir":"Belum")+'</td></tr>'}).join(""):'<tr><td colspan="7" class="empty">Tidak ada data.</td></tr>'}
 $("#qp").addEventListener("input",renderPub);
 async function loadStats(){if(!sb){renderStats({});$("#pcnt").textContent="Supabase belum terhubung.";return}loadPub();
  var r=await sb.rpc("get_stats");if(r.error){toast("Gagal memuat statistik: "+r.error.message,1);return}renderStats(r.data||{})}
@@ -291,14 +275,16 @@ $("#f").addEventListener("submit",async function(e){e.preventDefault();if(!need(
 /* daftar peserta (admin) */
 async function fetchRows(){var r=await sb.from("attendees").select("*").order("created_at",{ascending:false}).limit(5000);
  if(r.error){toast("Gagal memuat peserta: "+r.error.message,1);return []}rowsData=r.data;return r.data}
-function renderRows(){var q=$("#q").value.toLowerCase(),r=rowsData.filter(function(d){return [d.nama,d.kampus,d.jurusan,d.ket,d.region].join(" ").toLowerCase().indexOf(q)>-1});
- $("#rows").innerHTML=r.length?r.map(function(d){return '<tr><td>'+esc(d.nama)+'</td><td>'+esc(d.ktm||"-")+'</td><td>'+esc(d.angkatan)+'</td><td>'+esc(d.wa)+'</td><td>'+esc(d.region||"-")+'</td><td>'+(d.kampus?esc(d.jenis)+' – '+esc(d.kampus)+'<br><span style="color:var(--mut)">'+esc(d.jurusan)+'</span>':"-")+'</td><td><span class="tag">'+esc(d.ket)+'</span></td><td><button class="btn sm" data-h="'+esc(d.id)+'">'+(d.hadir?"Hadir ✓":"Tandai hadir")+'</button> <button class="btn mg sm" data-d="'+esc(d.id)+'">Hapus</button></td></tr>'}).join(""):'<tr><td colspan="8" class="empty">Belum ada data peserta.</td></tr>'}
+function renderRows(){var q=$("#q").value.toLowerCase(),r=rowsData.filter(function(d){return [d.nama,d.kampus,d.jurusan,kl(d.ket),d.region].join(" ").toLowerCase().indexOf(q)>-1});
+ $("#rows").innerHTML=r.length?r.map(function(d){return '<tr><td>'+esc(d.nama)+'</td><td>'+esc(d.ktm||"-")+'</td><td>'+esc(d.angkatan)+'</td><td>'+esc(d.wa)+'</td><td>'+esc(d.region||"-")+'</td><td>'+(d.kampus?esc(d.jenis)+' – '+esc(d.kampus)+'<br><span style="color:var(--mut)">'+esc(d.jurusan)+'</span>':"-")+'</td><td><span class="tag">'+esc(kl(d.ket))+'</span></td><td><button class="btn sm" data-e="'+esc(d.id)+'">Ubah</button> <button class="btn sm" data-h="'+esc(d.id)+'">'+(d.hadir?"Hadir ✓":"Tandai hadir")+'</button> <button class="btn mg sm" data-d="'+esc(d.id)+'">Hapus</button></td></tr>'}).join(""):'<tr><td colspan="8" class="empty">Belum ada data peserta.</td></tr>'}
 function renderPrev(){var n=rowsData.length;
  $("#cnt").textContent=n?"Total "+n+" peserta. Hanya admin yang dapat mengunduh.":"Belum ada data peserta. Hanya admin yang dapat mengunduh.";
- $("#rows2").innerHTML=n?rowsData.map(function(d,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(d.nama)+'</td><td>'+esc(d.ktm||"-")+'</td><td>'+esc(d.angkatan)+'</td><td>'+esc(d.wa)+'</td><td>'+esc(d.region||"-")+'</td><td>'+(d.kampus?esc(d.jenis)+' – '+esc(d.kampus)+'<br><span style="color:var(--mut)">'+esc(d.jurusan)+'</span>':"-")+'</td><td><span class="tag">'+esc(d.ket)+'</span></td><td>'+(d.hadir?"Hadir":"Belum")+'</td></tr>'}).join(""):'<tr><td colspan="9" class="empty">Belum ada data peserta.</td></tr>'}
+ $("#rows2").innerHTML=n?rowsData.map(function(d,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(d.nama)+'</td><td>'+esc(d.ktm||"-")+'</td><td>'+esc(d.angkatan)+'</td><td>'+esc(d.wa)+'</td><td>'+esc(d.region||"-")+'</td><td>'+(d.kampus?esc(d.jenis)+' – '+esc(d.kampus)+'<br><span style="color:var(--mut)">'+esc(d.jurusan)+'</span>':"-")+'</td><td><span class="tag">'+esc(kl(d.ket))+'</span></td><td>'+(d.hadir?"Hadir":"Belum")+'</td><td><button class="btn sm" data-e="'+esc(d.id)+'">Ubah</button></td></tr>'}).join(""):'<tr><td colspan="10" class="empty">Belum ada data peserta.</td></tr>'}
 async function loadRows(){await fetchRows();renderRows();renderPrev()}
 $("#q").addEventListener("input",renderRows);
+$("#rows2").addEventListener("click",function(e){var b=e.target.closest("button");if(b&&admin&&b.dataset.e)edOpen(b.dataset.e)});
 $("#rows").addEventListener("click",async function(e){var b=e.target.closest("button");if(!b||!admin)return;var r;
+ if(b.dataset.e){edOpen(b.dataset.e);return}
  if(b.dataset.h){var cur=rowsData.filter(function(d){return d.id===b.dataset.h})[0];r=await sb.from("attendees").update({hadir:!(cur&&cur.hadir)}).eq("id",b.dataset.h)}
  else if(b.dataset.d){if(b.dataset.dc!=="1"){b.dataset.dc="1";b.textContent="Yakin hapus?";setTimeout(function(){if(b.isConnected){b.dataset.dc="";b.textContent="Hapus"}},4000);return}r=await sb.from("attendees").delete().eq("id",b.dataset.d)}
  if(r&&r.error){toast("Gagal: "+r.error.message,1);return}await loadRows();loadStats()});
@@ -312,7 +298,7 @@ $("#delAll").addEventListener("click",async function(){var b=this;if(!admin||!ne
 
 /* unduh data (admin saja) */
 var HD=["Nama Lengkap","No. KTM","Angkatan","WhatsApp","Region","Jenis","Perguruan Tinggi","Jurusan","Keterangan","Status","Waktu Isi"];
-function tbl(d){return d.map(function(x){return [x.nama,x.ktm||"-",x.angkatan,x.wa,x.region||"-",x.jenis||"-",x.kampus||"-",x.jurusan||"-",x.ket,x.hadir?"Hadir":"Belum",new Date(x.created_at).toLocaleString("id-ID")]})}
+function tbl(d){return d.map(function(x){return [x.nama,x.ktm||"-",x.angkatan,x.wa,x.region||"-",x.jenis||"-",x.kampus||"-",x.jurusan||"-",kl(x.ket),x.hadir?"Hadir":"Belum",new Date(x.created_at).toLocaleString("id-ID")]})}
 function saveBlob(name,blob){var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},600)}
 async function exportData(kind){if(!admin||!need())return;var d=await fetchRows();if(!d.length){toast("Belum ada data untuk diunduh",1);return}
  var rows=tbl(d),base="kehadiran-career-days";
@@ -325,17 +311,84 @@ $("#pdf").addEventListener("click",function(){exportData("pdf")});
 
 /* login admin */
 function setAdmin(v,email){admin=v;$("#adminChip").hidden=!v;$("#loginBox").hidden=v;$("#adminBox").hidden=!v;$("#listPanel").hidden=!v;
- $("#who").textContent=v?"Masuk sebagai "+(email||"admin"):"";if(v){loadRows()}else{rowsData=[];$("#rows").innerHTML="";$("#rows2").innerHTML=""}}
+ $("#who").textContent=v?"Masuk sebagai "+(email||"admin"):"";if(v){loadRows()}else{rowsData=[];$("#rows").innerHTML="";$("#rows2").innerHTML=""}
+ if(typeof renderContent==="function")renderContent()}
 $("#loginF").addEventListener("submit",async function(e){e.preventDefault();if(!need())return;var f=e.target;
  var r=await sb.auth.signInWithPassword({email:f.email.value.trim(),password:f.password.value});
  if(r.error){toast("Login gagal: email atau password salah",1);return}f.reset();toast("Berhasil masuk sebagai admin")});
 $("#logout").addEventListener("click",async function(){if(sb)await sb.auth.signOut();toast("Anda sudah keluar")});
 
+/* label keterangan (nilai di database tidak berubah) */
+function kl(k){var m={"Pemateri Kelas":"Pemateri Kelas (alumni)","Pemateri Beasiswa":"Pemateri Beasiswa (alumni)"};return m[k]||(String(k).indexOf("Instansi")===0?"Pemateri "+k:k)}
+
+/* konten yang dapat diubah admin: Sejarah, Agenda, Teknis, Jadwal Acara, Tata Tertib */
+var CT_DEF={"sejarah": "Sejarah Berdirinya Kampus Expo & Career Days SMA Negeri 1 Kota Gajah\n\nKampus Expo SMA Negeri 1 Kota Gajah lahir dari semangat kepedulian dan kebersamaan para alumni terhadap adik-adik kelasnya yang tengah mempersiapkan diri menuju jenjang pendidikan tinggi. Cikal bakal kegiatan ini bermula sekitar tahun 2011 atau 2012, ketika Pramudito Hutomo—alumni angkatan 2010 yang juga merupakan mantan Ketua OSIS SMA Negeri 1 Kota Gajah sekaligus mantan Ketua OSIS SMP Negeri 2 Kota Gajah—menggagas ide awal untuk mempertemukan para lulusan yang sudah berkuliah dengan siswa-siswi SMA Negeri 1 Kota Gajah.\n\nIde tersebut terinspirasi dari kegiatan serupa di Kota Jakarta yang telah lebih dulu memadukan ajang silaturahmi dengan berbagi informasi perkuliahan. Melalui inisiatif ini, SMA Negeri 1 Kota Gajah menjadi sekolah pelopor yang mengadakan kegiatan tersebut di Kabupaten Lampung Tengah, yang kemudian diikuti oleh sejumlah sekolah di Kota Bandar Lampung dan Kota Metro.\n\nGagasan tersebut selanjutnya dimotori oleh alumni angkatan 2010 dengan merangkul para alumni lintas angkatan, yakni lulusan tahun 2009, 2010, dan 2011 yang sedang menempuh studi di berbagai daerah di Indonesia. Pada awal penyelenggaraannya, kegiatan ini mengusung konsep pengelompokan berdasarkan region kampus dan digelar secara sederhana melalui stan-stan informasi. Tidak hanya terbatas pada universitas negeri dan swasta, perwakilan alumni yang hadir juga mencakup mahasiswa dari politeknik, sekolah tinggi, hingga akademi. Di setiap stan, para alumni memperkenalkan kampus masing-masing sekaligus berbagi pengalaman seputar kehidupan perkuliahan, jalur masuk perguruan tinggi, serta berbagai informasi penting yang dibutuhkan siswa.\n\nSeiring berjalannya waktu, Kampus Expo terus berkembang dengan cakupan perguruan tinggi yang semakin luas dari berbagai penjuru Indonesia. Dalam pelaksanaannya, kegiatan ini memanfaatkan slot waktu yang difasilitasi oleh pihak sekolah, yakni sekitar pukul 13.00 hingga 14.30 WIB. Meski berlangsung dalam durasi yang relatif singkat, acara ini terbukti efektif menjadi ruang bertukar wawasan dan pengalaman yang sangat bermanfaat bagi para siswa.\n\nSalah satu kekuatan utama yang menjaga keberlanjutan kegiatan ini adalah semangat kemandirian dan tradisi estafet antargenerasi. Pendanaannya bertumpu pada iuran pribadi para alumni yang didukung oleh berbagai pihak dan sponsor, dengan kepengurusan yang diteruskan secara bergantian dari angkatan ke angkatan setiap tahunnya.\n\nMemasuki tahun 2023, kegiatan ini bertransformasi menjadi Career Days. Cakupannya tidak lagi berfokus pada pengenalan dunia kampus semata, melainkan diperluas ke berbagai bidang karier dan profesi—mulai dari bidang kesehatan, pendidikan, nonpendidikan, hingga dunia kerja dan wirausaha. Kini, Career Days SMA Negeri 1 Kota Gajah tidak sekadar menjadi ajang pembuka wawasan masa depan bagi siswa, tetapi juga terus hidup sebagai wadah silaturahmi dan temu kangen alumni lintas generasi yang membuktikan bahwa ikatan dengan almamater tidak pernah berhenti setelah kelulusan.", "agenda": "Hari/Tanggal | Selasa–Rabu, 12–13 Januari 2027\nPukul | 07.30 – 15.30 WIB\nTempat | Kelas & Gedung Serbaguna SMAN 1 Kota Gajah", "teknis": "Teknis pelaksanaan akan diumumkan oleh panitia.", "tata": "# Petunjuk Teknis & Tata Tertib\nHarap dibaca sebelum hadir di SMAN 1 Kota Gajah.\n## Ketentuan Barang Bawaan (Barang yang Dilarang)\nSelama berada di lingkungan sekolah, alumni dilarang keras membawa, menggunakan, maupun menunjukkan:\n- **Rokok dan Vape:** segala jenis rokok konvensional, rokok elektrik (vape/pod), korek api, serta produk tembakau lainnya (lingkungan sekolah adalah Kawasan Tanpa Rokok).\n- **Minuman Keras & Zat Terlarang:** minuman beralkohol, narkotika, psikotropika, dan zat adiktif lainnya (NAPZA).\n- **Senjata & Benda Berbahaya:** senjata tajam, senjata api, petasan, kembang api, atau benda lain yang berpotensi membahayakan keamanan.\n- **Atribut Terlarang:** atribut organisasi/komunitas yang bertentangan dengan aturan sekolah, unsur SARA, pornografi, maupun atribut kampanye politik praktis.\n## Etika Berpakaian dan Penampilan\n- Wajib mengenakan pakaian yang sopan, rapi, dan tertutup (kemeja kampus atau almamater kampus).\n- Dilarang mengenakan celana pendek, celana robek (ripped jeans), pakaian ketat/transparan, serta sandal jepit.\n- Bagi alumni yang berambut panjang/diwarnai mencolok, diharapkan menatanya dengan rapi selama berada di area sekolah.\n## Etika Berinteraksi dan Konten Materi\n- Menjaga tutur kata yang santun dan menghindari penggunaan kata-kata kasar, umpatan, atau candaan yang merendahkan pihak tertentu.\n- Materi yang disampaikan berfokus pada motivasi, informasi perkuliahan, beasiswa, dan dunia kerja yang membangun semangat belajar siswa.\n- Dilarang mempromosikan produk komersial, pinjaman online, judi online, atau hal-hal yang merugikan siswa secara finansial maupun moral.\n## Ketertiban Area dan Kendaraan\n- Alumni wajib melapor di meja registrasi/pos keamanan saat tiba dan pulang, serta menunjukkan KTM.\n- Kendaraan bermotor wajib diparkir di area yang telah ditentukan panitia dan dilarang menggunakan knalpot brong (bising).\n- Menjaga kebersihan lingkungan sekolah dan tidak merusak fasilitas yang ada.\n- Sekolah tidak menyediakan lahan parkir di dalam sekolah.\n## Sanksi / Tindakan Panitia\nApabila ditemukan pelanggaran terhadap ketentuan di atas, panitia bersama pihak keamanan sekolah berhak melakukan teguran secara persuasif, melarang hadir di tahun berikutnya, mengamankan barang bawaan yang dilarang selama acara berlangsung, hingga mempersilakan yang bersangkutan untuk meninggalkan area sekolah.", "jadwal": "## Senin, 11 Januari 2027\n11.00 – 12.30 WIB | Persiapan Panitia | Panitia\n12.30 – 13.00 WIB | Pengondisian Peserta Kelas 12 | Panitia\n13.00 – 13.10 WIB | Pembukaan | Panitia\n13.00 – 13.15 WIB | Menyanyikan Lagu Indonesia Raya | Panitia\n13.15 – 13.20 WIB | Menyanyikan Mars SMA Negeri 1 Kota Gajah | Panitia\n13.20 – 13.30 WIB | Sambutan Ketua Pelaksana | Sukarman Hadi P., S.Pd., Gr.\n13.30 – 13.40 WIB | Sambutan Kepala Sekolah | R. Surya Damayanti, M.Pd.\n13.40 – 13.45 WIB | Do’a dan Penutup | Panitia\n13.45 – 14.00 WIB | Ice Breaking | Panitia\n14.00 – 14.45 WIB | Pemateri KIP Kuliah/Beasiswa Pendidikan Indonesia/Beasiswa Prestasi | Olvy Nanda Dewi, S.Kom.; Tiyas Ayu Upakarsih, M.B.A.\n14.45 – 16.30 WIB | Region Sumatera | Perguruan Tinggi Negeri/Swasta\n | Region Jabodetabek | Perguruan Tinggi Negeri/Swasta\n | Region Yogyakarta | Perguruan Tinggi Negeri/Swasta\n | Region Jawa Barat | Perguruan Tinggi Negeri/Swasta\n | Region Jawa Tengah | Perguruan Tinggi Negeri/Swasta\n | Region Jawa Timur & Bali | Perguruan Tinggi Negeri/Swasta\n## Selasa, 12 Januari 2027\n06.30 - 07.00 WIB | Persiapan Panitia | Panitia\n07.00 - 07.45 WIB | Pengondisian Peserta Kelas 12 | Panitia\n07.45 – 08.00 WIB | Ice Breaking | Panitia\n08.00 – 08.45 WIB | Pemateri Jalur Masuk Perguruan Tinggi | Tubagus Candra M., S.Pd., Gr.\n09.00 – 11.15 WIB | Pemateri Instansi Pendidikan | Tasya Juliana, S.Tr.IP.; Intan Rizqi Ramadhani, S.ST.\n | Pemateri Instansi Kedinasan |\n | Pemateri Instansi Kesehatan |\n11.15 – 12.45 WIB | Pemateri Instansi Dunia Kerja (Paragon Corp) | Yuka Elektra, S.T.P.\n12.45 – 13.15 WIB | Ishoma | Panitia & Peserta Didik Kelas 12\n13.15 – 15.00 WIB | Kunjungan Stan & Konsultasi Penjurusan | Peserta Didik Kelas 12\n15.00 WIB | Doa dan Penutup | Panitia"},CT={};
+var ED={sejarah:{t:"Ubah Sejarah",two:1,h:"Judul di kolom atas. Pisahkan paragraf dengan satu baris kosong. Gunakan **teks** untuk huruf tebal."},
+ agenda:{t:"Ubah Agenda Career Days",h:"Satu baris satu data dengan format: Label | Isi. Contoh: Tempat | Gedung Serbaguna."},
+ teknis:{t:"Ubah Teknis Pelaksanaan",h:"Tulis paragraf biasa. Awali baris dengan tanda - untuk membuat poin. Gunakan **teks** untuk huruf tebal."},
+ jadwal:{t:"Ubah Jadwal Acara",h:"Baris yang diawali ## adalah judul hari. Baris lain berformat: Waktu | Kegiatan | Pelaksana. Kosongkan Waktu bila sama dengan baris di atasnya. Beberapa pelaksana dipisah tanda titik koma (;)."},
+ tata:{t:"Ubah Tata Tertib",h:"# judul halaman, ## judul bagian (diberi nomor otomatis), - poin, baris biasa = paragraf. Bagian berjudul Sanksi tampil berwarna merah muda. Gunakan **teks** untuk huruf tebal."}};
+function ctGet(k){return CT[k]!=null?CT[k]:CT_DEF[k]}
+function inl(t){return esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>")}
+function eb(k){return admin?'<button class="btn sm" type="button" data-edit="'+k+'">✏️ Ubah</button>':""}
+function mdB(a){var h="",ul=[];function fl(){if(ul.length){h+="<ul>"+ul.map(function(x){return"<li>"+inl(x)+"</li>"}).join("")+"</ul>";ul=[]}}
+ a.forEach(function(l){l=l.trim();if(!l){fl();return}var m=l.match(/^[-•]\s+(.*)$/);if(m)ul.push(m[1]);else{fl();h+="<p>"+inl(l)+"</p>"}});fl();return h}
+function renderContent(){
+ var p=ctGet("sejarah").split(/\n\s*\n/),t=p.shift();
+ $("#ctSejarah").innerHTML='<div class="panel prose"><div class="ph2"><h3>'+esc(t)+'</h3>'+eb("sejarah")+'</div>'+p.map(function(x){return"<p>"+inl(x.trim())+"</p>"}).join("")+'</div>';
+ $("#ctAgenda").innerHTML='<div class="panel"><div class="ph2"><h3>Agenda Career Days</h3>'+eb("agenda")+'</div><dl class="agenda">'+ctGet("agenda").split("\n").filter(function(l){return l.trim()}).map(function(l){var i=l.indexOf("|");return"<div><dt>"+esc(i<0?"":l.slice(0,i).trim())+"</dt><dd>"+inl(i<0?l.trim():l.slice(i+1).trim())+"</dd></div>"}).join("")+'</dl></div>';
+ $("#ctTeknis").innerHTML='<div class="panel ctx"><div class="ph2"><h3>Teknis Pelaksanaan</h3>'+eb("teknis")+'</div>'+mdB(ctGet("teknis").split("\n"))+'</div>';
+ var rows="";ctGet("jadwal").split("\n").forEach(function(l){if(!l.trim())return;
+  if(/^##\s*/.test(l)){rows+='<tr><td class="day" colspan="3">'+esc(l.replace(/^##\s*/,"").trim())+'</td></tr>';return}
+  var c=l.split("|"),w=(c[0]||"").trim(),k=(c[1]||"").trim(),q=(c.slice(2).join("|")||"").split(";").map(function(x){return x.trim()}).filter(Boolean);
+  rows+='<tr><td class="tm">'+esc(w)+'</td><td>'+esc(k)+'</td><td>'+q.map(function(x,i){return(q.length>1?(i+1)+". ":"")+esc(x)}).join("<br>")+'</td></tr>'});
+ $("#ctJadwal").innerHTML='<div class="panel"><div class="ph2"><h3>Jadwal Acara</h3>'+eb("jadwal")+'</div><div class="tw"><table class="jd"><thead><tr><th>Waktu</th><th>Kegiatan</th><th>Pelaksana</th></tr></thead><tbody>'+(rows||'<tr><td colspan="3" class="empty">Jadwal belum diisi.</td></tr>')+'</tbody></table></div></div>';
+ var T=ctGet("tata").split("\n"),bl=[],cur=null;T.forEach(function(l){var m;if(m=l.match(/^#\s+(.*)$/)){cur={k:"i",t:m[1],a:[]};bl.push(cur)}else if(m=l.match(/^##\s+(.*)$/)){cur={k:"r",t:m[1],a:[]};bl.push(cur)}else{if(!cur){cur={k:"p",t:"",a:[]};bl.push(cur)}cur.a.push(l)}});
+ var n=0,h=admin?'<div class="admbar">'+eb("tata")+'</div>':"";
+ bl.forEach(function(b){if(b.k==="i")h+='<div class="panel"><h3>'+esc(b.t)+'</h3><div class="note" style="margin:0">'+b.a.filter(function(x){return x.trim()}).map(inl).join("<br>")+'</div></div>';
+  else if(b.k==="r"){n++;h+='<div class="panel rule'+(/^sanksi/i.test(b.t.trim())?" sx":"")+'"><h3><i>'+n+'</i>'+esc(b.t)+'</h3>'+mdB(b.a)+'</div>'}
+  else h+='<div class="panel rule">'+mdB(b.a)+'</div>'});
+ $("#ctTata").innerHTML=h}
+var edKey=null;
+function ctOpen(k){if(!admin)return;edKey=k;var c=ED[k],v=ctGet(k),B=$("#ceB");$("#ceT").textContent=c.t;$("#ceH").textContent=c.h;
+ if(c.two){var p=v.split(/\n\s*\n/),t=p.shift();B.innerHTML='<label>Judul<input id="ceA" maxlength="200"></label><label>Isi<textarea id="ceC" rows="16"></textarea></label>';$("#ceA").value=t;$("#ceC").value=p.join("\n\n")}
+ else{B.innerHTML='<textarea id="ceC" rows="18"></textarea>';$("#ceC").value=v}
+ $("#ce").showModal()}
+async function ctSave(k,val){if(!need())return false;
+ var r=val===null?await sb.from("site_content").delete().eq("key",k):await sb.from("site_content").upsert({key:k,value:val,updated_at:new Date().toISOString()});
+ if(r.error){toast(/site_content|relation|schema cache/i.test(r.error.message)?"Tabel site_content belum dibuat. Jalankan file supabase-site-content.sql di Supabase SQL Editor.":"Gagal menyimpan: "+r.error.message,1);return false}
+ if(val===null)delete CT[k];else CT[k]=val;renderContent();return true}
+$("#ceS").addEventListener("click",async function(){if(!admin||!edKey)return;var v=ED[edKey].two?$("#ceA").value.trim()+"\n\n"+$("#ceC").value.trim():$("#ceC").value.replace(/\s+$/,"");
+ if(!v.trim()){toast("Isi tidak boleh kosong. Gunakan Kembalikan ke bawaan bila ingin mengosongkan.",1);return}
+ if(await ctSave(edKey,v)){$("#ce").close();toast("Perubahan tersimpan")}});
+$("#ceR").addEventListener("click",async function(){if(!admin||!edKey)return;var b=this;if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Klik lagi untuk mengembalikan";setTimeout(function(){b.dataset.c="";b.textContent="Kembalikan ke bawaan"},4000);return}
+ b.dataset.c="";b.textContent="Kembalikan ke bawaan";if(await ctSave(edKey,null)){$("#ce").close();toast("Dikembalikan ke isi bawaan")}});
+$("#ceX").addEventListener("click",function(){$("#ce").close()});
+document.addEventListener("click",function(e){var b=e.target.closest("[data-edit]");if(b)ctOpen(b.dataset.edit)});
+async function loadContent(){if(!sb)return;var r=await sb.from("site_content").select("key,value");if(r.error||!r.data)return;r.data.forEach(function(x){if(CT_DEF[x.key]!=null)CT[x.key]=x.value});renderContent()}
+
+/* ubah data peserta (admin) */
+var edId=null;
+function edSel(n,src,val){var s=$("#edF")[n],h="";[].forEach.call($("#f")[src||n].options,function(o){if(o.value)h+='<option value="'+esc(o.value)+'">'+esc(o.textContent)+'</option>'});
+ if(val&&h.indexOf('value="'+esc(val)+'"')<0)h+='<option value="'+esc(val)+'">'+esc(kl(val))+'</option>';s.innerHTML=h;s.value=val||""}
+function edOpen(id){var d=rowsData.filter(function(x){return x.id===id})[0],f=$("#edF");if(!d)return;edId=id;
+ edSel("ket","ket",d.ket);edSel("region","region",d.region);edSel("jenis","jenis",d.jenis);
+ $("#dlAng").innerHTML=[].map.call($("#angkatan").options,function(o){return o.value?'<option value="'+esc(o.value)+'">':""}).join("");
+ f.nama.value=d.nama||"";f.ktm.value=d.ktm||"";f.angkatan.value=d.angkatan||"";f.wa.value=d.wa||"";f.kampus.value=d.kampus||"";f.jurusan.value=d.jurusan||"";f.hadir.value=d.hadir?"1":"0";
+ $("#ed").showModal()}
+$("#edX").addEventListener("click",function(){$("#ed").close()});
+$("#edF").addEventListener("submit",async function(e){e.preventDefault();if(!admin||!need()||!edId)return;var f=e.target,inst=f.ket.value.indexOf("Instansi")===0;
+ var o={nama:f.nama.value.trim(),ket:f.ket.value,ktm:inst?null:(f.ktm.value.trim()||null),angkatan:f.angkatan.value.trim(),wa:f.wa.value.trim(),region:f.region.value,jenis:f.jenis.value,kampus:f.kampus.value.trim(),jurusan:f.jurusan.value.trim(),hadir:f.hadir.value==="1"};
+ if((o.ket==="Pemateri Kelas"||o.ket==="Pemateri Beasiswa")&&!o.ktm){toast("Pemateri wajib mengisi Nomor Kartu Tanda Mahasiswa",1);f.ktm.focus();return}
+ var b=$("#edS");b.disabled=true;var r=await sb.from("attendees").update(o).eq("id",edId);b.disabled=false;
+ if(r.error){toast(r.error.code==="23514"?"Data belum sesuai ketentuan. Periksa isian KTM, angkatan, dan WhatsApp.":"Gagal menyimpan: "+r.error.message,1);return}
+ $("#ed").close();toast("Data peserta diperbarui");await loadRows();loadStats()});
+
 /* init */
-route();applyCfg();renderStats({});mode();
+route();applyCfg();renderStats({});mode();renderContent();
 if(sb){
  sb.auth.onAuthStateChange(function(ev,s){setTimeout(function(){setAdmin(!!s,s&&s.user&&s.user.email)},0)});
- loadCfg();loadStats();setInterval(loadStats,60000);
+ loadCfg();loadContent();loadStats();setInterval(loadStats,60000);
 }
 </script>
 </body>
