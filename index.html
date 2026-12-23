@@ -70,7 +70,9 @@ th,td{text-align:left;padding:12px 10px;border-bottom:1px solid rgba(79,70,229,.
 .prev{display:flex;align-items:center;gap:14px}.prev img{width:80px;height:80px;object-fit:cover;border-radius:16px;border:1px solid var(--edge)}
 section[hidden],[hidden]{display:none!important}
 .mtitle{margin:0;font-size:24px;font-weight:800;color:var(--cy)}
-.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.mgrid{display:grid;grid-template-columns:1fr;gap:18px;align-items:start}
+.dh{display:none;width:30px;height:30px;margin-right:8px;border-radius:9px;background:var(--glass2);border:1px solid var(--edge);align-items:center;justify-content:center;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;color:var(--mut);vertical-align:middle}.adm .dh{display:inline-flex}.panel.drg{opacity:.88;outline:2px dashed var(--cy);cursor:grabbing}
+.dgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}.dgal figure{margin:0;position:relative;border-radius:16px;overflow:hidden;background:var(--glass2);border:1px solid var(--edge);box-shadow:var(--shadow)}.dgal img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;cursor:zoom-in}.dgal .dx{position:absolute;top:8px;right:8px}
 @media(max-width:760px){.mgrid{grid-template-columns:1fr}}
 .mgrid h4{margin:18px 0 10px;color:var(--mg);font-size:15px}
 .mlist{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:m}
@@ -109,6 +111,7 @@ textarea:focus{border-color:var(--cy);box-shadow:0 0 0 3px rgba(79,70,229,.2)}
   <a href="#tata-tertib" data-v="tata-tertib">Tata Tertib</a>
   <a href="#kehadiran" data-v="kehadiran">Daftar Kehadiran</a>
   <a href="#mitra" data-v="mitra">Mitra Kerjasama</a>
+  <a href="#dokumentasi" data-v="dokumentasi">Dokumentasi</a>
   <a href="#pengaturan" data-v="pengaturan">Pengaturan</a>
 </nav>
 <div class="warn" id="warn" hidden>Supabase belum terhubung. Isi <b>SUPABASE_URL</b> dan <b>SUPABASE_ANON_KEY</b> di file <b>config.js</b>.</div>
@@ -157,19 +160,33 @@ textarea:focus{border-color:var(--cy);box-shadow:0 0 0 3px rgba(79,70,229,.2)}
   </div>
   <div class="panel" id="listPanel" hidden>
     <div class="row" style="justify-content:space-between;margin-bottom:6px"><h3 style="margin:0">Daftar Peserta</h3><button class="btn mg sm" id="delAll" type="button">Hapus semua</button></div>
-    <p class="note">Hanya terlihat oleh admin. Unduh data di menu Pengaturan sebelum menghapus; data yang dihapus tidak bisa dikembalikan.</p>
+    <p class="note">Hanya terlihat oleh admin. Nomor WhatsApp dan perubahan data peserta hanya tersedia di menu Pengaturan. Unduh data di menu Pengaturan sebelum menghapus; data yang dihapus tidak bisa dikembalikan.</p>
     <div class="tools"><input id="q" placeholder="Cari nama, perguruan tinggi, jurusan, atau keterangan" aria-label="Cari peserta"></div>
-    <div class="tw"><table><thead><tr><th>Nama</th><th>KTM</th><th>Angkatan</th><th>WhatsApp</th><th>Region</th><th>Perguruan Tinggi / Jurusan</th><th>Keterangan</th><th>Aksi</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div class="tw"><table><thead><tr><th>Nama</th><th>KTM</th><th>Angkatan</th><th>Region</th><th>Perguruan Tinggi / Jurusan</th><th>Keterangan</th><th>Aksi</th></tr></thead><tbody id="rows"></tbody></table></div>
   </div>
 </section>
 
 <section id="mitra" hidden>
   <div class="ph2"><h3 class="mtitle">Mitra Kerjasama</h3><button class="btn" type="button" id="mtAdd" hidden>+ Tambah mitra</button></div>
   <p class="note" id="mtWarn" hidden>Tabel mitra belum dapat dimuat. Jalankan file supabase-update.sql agar mitra bisa diubah dan disimpan.</p>
-  <div class="mgrid">
-    <div class="panel"><h3>A. Perguruan Tinggi</h3><h4>Provinsi Lampung</h4><ol class="mlist" id="mtLam"></ol><h4>Luar Provinsi Lampung</h4><ol class="mlist" id="mtLuar"></ol></div>
-    <div class="panel"><h3>B. Lembaga Bimbingan Belajar (Bimbel)</h3><ol class="mlist" id="mtBim"></ol></div>
+  <p class="note" id="mtDrag" hidden>Admin: seret ikon ⠿ pada judul untuk menukar posisi atas atau bawah.</p>
+  <div class="mgrid" id="mgrid">
+    <div class="panel" id="pn_pt" data-k="pt"><h3><span class="dh" title="Seret untuk menukar posisi" aria-label="Seret untuk menukar posisi">⠿</span><span class="ml">A. </span>Perguruan Tinggi</h3><h4>Provinsi Lampung</h4><ol class="mlist" id="mtLam"></ol><h4>Luar Provinsi Lampung</h4><ol class="mlist" id="mtLuar"></ol></div>
+    <div class="panel" id="pn_bim" data-k="bim"><h3><span class="dh" title="Seret untuk menukar posisi" aria-label="Seret untuk menukar posisi">⠿</span><span class="ml">B. </span>Lembaga Bimbingan Belajar (Bimbel)</h3><ol class="mlist" id="mtBim"></ol></div>
+    <div class="panel" id="pn_ker" data-k="ker"><h3><span class="dh" title="Seret untuk menukar posisi" aria-label="Seret untuk menukar posisi">⠿</span><span class="ml">C. </span>Dunia Kerja/Wirausaha</h3><ol class="mlist" id="mtKer"></ol></div>
   </div>
+</section>
+
+<section id="dokumentasi" hidden>
+  <div class="ph2"><h3 class="mtitle">Dokumentasi</h3><span class="note" id="dkCnt" style="margin:0"></span></div>
+  <p class="note" id="dkWarn" hidden>Fitur dokumentasi belum aktif. Jalankan file supabase-update2.sql di Supabase SQL Editor.</p>
+  <div class="panel" id="dkAdm" hidden>
+    <h3>Unggah Foto</h3>
+    <p class="note">Format JPG, JPEG, PNG, atau HEIC. Setiap foto otomatis dikompres hingga di bawah 100 KB dengan resolusi dipertahankan. Maksimal 100 foto, boleh memilih banyak foto sekaligus.</p>
+    <input type="file" id="dkFile" multiple accept=".jpg,.jpeg,.png,.heic,.heif,image/jpeg,image/png,image/heic,image/heif">
+    <div class="row" style="margin-top:12px"><button class="btn" id="dkUp" type="button">Unggah foto</button><span class="note" id="dkProg" style="margin:0"></span></div>
+  </div>
+  <div class="dgal" id="dkGal"></div>
 </section>
 
 <section id="pengaturan" hidden>
@@ -221,13 +238,14 @@ textarea:focus{border-color:var(--cy);box-shadow:0 0 0 3px rgba(79,70,229,.2)}
 </form></dialog>
 <dialog id="mt"><h3 id="mtT">Tambah Mitra</h3>
 <form id="mtF" autocomplete="off">
-  <label class="full">Kategori<select name="kategori" required><option value="pt_lampung">Perguruan Tinggi – Provinsi Lampung</option><option value="pt_luar">Perguruan Tinggi – Luar Provinsi Lampung</option><option value="bimbel">Lembaga Bimbingan Belajar</option></select></label>
+  <label class="full">Kategori<select name="kategori" required><option value="pt_lampung">Perguruan Tinggi – Provinsi Lampung</option><option value="pt_luar">Perguruan Tinggi – Luar Provinsi Lampung</option><option value="bimbel">Lembaga Bimbingan Belajar</option><option value="dunia_kerja">Dunia Kerja/Wirausaha</option></select></label>
   <label class="full">Nama Mitra<input name="nama" required maxlength="150"></label>
   <label class="full">Keterangan (opsional)<textarea name="deskripsi" rows="6" maxlength="2000" placeholder="Fokus &amp; Metode: ...&#10;Target Peserta: ...&#10;Keunggulan Utama: ..."></textarea></label>
   <label class="full">Logo (JPG, JPEG, PNG, atau HEIC)<input type="file" id="mtFile" accept=".jpg,.jpeg,.png,.heic,.heif,image/jpeg,image/png,image/heic,image/heif"></label>
   <div class="full prev"><img id="mtPrev" alt="Pratinjau logo mitra" hidden><button class="btn mg sm" type="button" id="mtRm" hidden>Hapus logo</button></div>
   <div class="full row"><button class="btn" id="mtS" type="submit">Simpan</button><button class="btn mg" id="mtX" type="button">Batal</button></div>
 </form></dialog>
+<dialog id="lb"><img id="lbI" alt="Dokumentasi Career Days" style="width:100%;border-radius:14px"><div class="row" style="margin-top:12px"><button class="btn mg" id="lbX" type="button">Tutup</button></div></dialog>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -237,7 +255,7 @@ textarea:focus{border-color:var(--cy);box-shadow:0 0 0 3px rgba(79,70,229,.2)}
 <script src="config.js"></script>
 <script>
 var KET=[["Partisipan/Mentor Sharing","--ok"],["Pemateri Kelas","--cy"],["Pemateri Beasiswa","--mg"],["Instansi Dunia Kerja","--yl"],["Instansi Pendidikan","--ok"],["Instansi Non Pendidikan","--cy"],["Instansi Kesehatan","--mg"],["Instansi Kedinasan","--cy"]];
-var VIEWS=["dashboard","sejarah","agenda","tata-tertib","kehadiran","mitra","pengaturan"];
+var VIEWS=["dashboard","sejarah","agenda","tata-tertib","kehadiran","mitra","dokumentasi","pengaturan"];
 var $=function(s){return document.querySelector(s)};
 function esc(s){var d=document.createElement("div");d.textContent=s==null?"":s;return d.innerHTML}
 function toast(m,bad){var t=$("#toast");t.textContent=m;t.className="toast"+(bad?" bad":"");t.style.display="block";clearTimeout(t._t);t._t=setTimeout(function(){t.style.display="none"},3200)}
@@ -306,7 +324,7 @@ $("#f").addEventListener("submit",async function(e){e.preventDefault();if(!need(
 async function fetchRows(){var r=await sb.from("attendees").select("*").order("created_at",{ascending:false}).limit(5000);
  if(r.error){toast("Gagal memuat peserta: "+r.error.message,1);return []}rowsData=r.data;return r.data}
 function renderRows(){var q=$("#q").value.toLowerCase(),r=rowsData.filter(function(d){return [d.nama,d.kampus,d.jurusan,kl(d.ket),d.region].join(" ").toLowerCase().indexOf(q)>-1});
- $("#rows").innerHTML=r.length?r.map(function(d){return '<tr><td>'+esc(d.nama)+'</td><td>'+esc(d.ktm||"-")+'</td><td>'+esc(d.angkatan)+'</td><td>'+esc(d.wa)+'</td><td>'+esc(d.region||"-")+'</td><td>'+(d.kampus?esc(d.jenis)+' – '+esc(d.kampus)+'<br><span style="color:var(--mut)">'+esc(d.jurusan)+'</span>':"-")+'</td><td><span class="tag">'+esc(kl(d.ket))+'</span></td><td><button class="btn sm" data-e="'+esc(d.id)+'">Ubah</button> <button class="btn sm" data-h="'+esc(d.id)+'">'+(d.hadir?"Hadir ✓":"Tandai hadir")+'</button> <button class="btn mg sm" data-d="'+esc(d.id)+'">Hapus</button></td></tr>'}).join(""):'<tr><td colspan="8" class="empty">Belum ada data peserta.</td></tr>'}
+ $("#rows").innerHTML=r.length?r.map(function(d){return '<tr><td>'+esc(d.nama)+'</td><td>'+esc(d.ktm||"-")+'</td><td>'+esc(d.angkatan)+'</td><td>'+esc(d.region||"-")+'</td><td>'+(d.kampus?esc(d.jenis)+' – '+esc(d.kampus)+'<br><span style="color:var(--mut)">'+esc(d.jurusan)+'</span>':"-")+'</td><td><span class="tag">'+esc(kl(d.ket))+'</span></td><td><button class="btn sm" data-h="'+esc(d.id)+'">'+(d.hadir?"Hadir ✓":"Tandai hadir")+'</button> <button class="btn mg sm" data-d="'+esc(d.id)+'">Hapus</button></td></tr>'}).join(""):'<tr><td colspan="7" class="empty">Belum ada data peserta.</td></tr>'}
 function renderPrev(){var n=rowsData.length;
  $("#cnt").textContent=n?"Total "+n+" peserta. Hanya admin yang dapat mengunduh.":"Belum ada data peserta. Hanya admin yang dapat mengunduh.";
  $("#rows2").innerHTML=n?rowsData.map(function(d,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(d.nama)+'</td><td>'+esc(d.ktm||"-")+'</td><td>'+esc(d.angkatan)+'</td><td>'+esc(d.wa)+'</td><td>'+esc(d.region||"-")+'</td><td>'+(d.kampus?esc(d.jenis)+' – '+esc(d.kampus)+'<br><span style="color:var(--mut)">'+esc(d.jurusan)+'</span>':"-")+'</td><td><span class="tag">'+esc(kl(d.ket))+'</span></td><td>'+(d.hadir?"Hadir":"Belum")+'</td><td><button class="btn sm" data-e="'+esc(d.id)+'">Ubah</button></td></tr>'}).join(""):'<tr><td colspan="10" class="empty">Belum ada data peserta.</td></tr>'}
@@ -342,7 +360,7 @@ $("#pdf").addEventListener("click",function(){exportData("pdf")});
 /* login admin */
 function setAdmin(v,email){admin=v;$("#adminChip").hidden=!v;$("#loginBox").hidden=v;$("#adminBox").hidden=!v;$("#listPanel").hidden=!v;
  $("#who").textContent=v?"Masuk sebagai "+(email||"admin"):"";if(v){loadRows()}else{rowsData=[];$("#rows").innerHTML="";$("#rows2").innerHTML=""}
- if(typeof renderContent==="function")renderContent();if(typeof renderMitra==="function"&&mitra)renderMitra()}
+ if(typeof renderContent==="function")renderContent();if(typeof renderMitra==="function"&&mitra)renderMitra();if(typeof dkRender==="function")dkRender()}
 $("#loginF").addEventListener("submit",async function(e){e.preventDefault();if(!need())return;var f=e.target;
  var r=await sb.auth.signInWithPassword({email:f.email.value.trim(),password:f.password.value});
  if(r.error){toast("Login gagal: email atau password salah",1);return}f.reset();toast("Berhasil masuk sebagai admin")});
@@ -421,8 +439,8 @@ function mtText(t){return inl(t).replace(/\[([^\]]+)\]\((https?:\/\/[^\s)"'<>]+)
 function okLogo(l){return /^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(l||"")}
 function mtItem(m){var logo=okLogo(m.logo)?'<img class="mlogo" src="'+m.logo+'" alt="">':'<span class="mlogo" aria-hidden="true">'+esc(m.nama.charAt(0))+'</span>';
  return '<li>'+logo+'<div class="mbody"><b>'+esc(m.nama)+'</b>'+(m.deskripsi?'<p>'+mtText(m.deskripsi)+'</p>':"")+(admin&&mtDb?'<div class="mact"><button class="btn sm" type="button" data-me="'+esc(m.id)+'">Ubah</button><button class="btn mg sm" type="button" data-md="'+esc(m.id)+'">Hapus</button></div>':"")+'</div></li>'}
-function renderMitra(){[["pt_lampung","#mtLam"],["pt_luar","#mtLuar"],["bimbel","#mtBim"]].forEach(function(g){var r=mitra.filter(function(m){return m.kategori===g[0]});$(g[1]).innerHTML=r.length?r.map(mtItem).join(""):'<p class="empty">Belum ada mitra.</p>'});
- $("#mtAdd").hidden=!(admin&&mtDb);$("#mtWarn").hidden=!(admin&&!mtDb)}
+function renderMitra(){[["pt_lampung","#mtLam"],["pt_luar","#mtLuar"],["bimbel","#mtBim"],["dunia_kerja","#mtKer"]].forEach(function(g){var r=mitra.filter(function(m){return m.kategori===g[0]});$(g[1]).innerHTML=r.length?r.map(mtItem).join(""):'<p class="empty">Belum ada mitra.</p>'});
+ $("#mtAdd").hidden=!(admin&&mtDb);$("#mtWarn").hidden=!(admin&&!mtDb);$("#mgrid").classList.toggle("adm",!!admin);$("#mtDrag").hidden=!admin}
 async function loadMitra(){if(!sb)return;var r=await sb.from("mitra").select("*").order("urutan").order("created_at");mtDb=!r.error;if(mtDb)mitra=r.data;renderMitra()}
 function mtShow(){var ok=okLogo(mtLogo);$("#mtPrev").hidden=!ok;$("#mtRm").hidden=!ok;if(ok)$("#mtPrev").src=mtLogo}
 function mtOpen(m){mtId=m?m.id:null;var f=$("#mtF");f.reset();$("#mtT").textContent=m?"Ubah Mitra":"Tambah Mitra";
@@ -455,11 +473,74 @@ $("#mitra").addEventListener("click",async function(e){var b=e.target.closest("b
  if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Yakin hapus?";setTimeout(function(){if(b.isConnected){b.dataset.c="";b.textContent="Hapus"}},4000);return}
  var r=await sb.from("mitra").delete().eq("id",b.dataset.md);if(r.error){toast("Gagal menghapus: "+r.error.message,1);return}toast("Mitra dihapus");loadMitra()});
 
+/* urutan panel Mitra Kerjasama: seret ikon (khusus admin), tersimpan di site_content */
+var MT_KEYS=["pt","bim","ker"],mtOrder=MT_KEYS.slice();
+function mtLetters(){[].forEach.call($("#mgrid").children,function(p,i){var l=p.querySelector(".ml");if(l)l.textContent=String.fromCharCode(65+i)+". "})}
+function mtApplyOrder(){var g=$("#mgrid");mtOrder.forEach(function(k){g.appendChild($("#pn_"+k))});mtLetters()}
+async function loadMtOrder(){if(!sb)return;var r=await sb.from("site_content").select("value").eq("key","mitra_order").maybeSingle();
+ if(r.data&&r.data.value){try{var a=JSON.parse(r.data.value);if(Array.isArray(a)&&a.length===MT_KEYS.length&&MT_KEYS.every(function(k){return a.indexOf(k)>-1})){mtOrder=a;mtApplyOrder()}}catch(e){}}}
+async function saveMtOrder(){if(!need())return;var r=await sb.from("site_content").upsert({key:"mitra_order",value:JSON.stringify(mtOrder),updated_at:new Date().toISOString()});
+ if(r.error){toast("Gagal menyimpan urutan: "+r.error.message,1);return}toast("Urutan mitra tersimpan")}
+(function(){var g=$("#mgrid"),drag=null;
+ function move(e){if(!drag)return;var ps=[].filter.call(g.children,function(p){return p!==drag}),y=e.clientY,nx=null;
+  for(var i=0;i<ps.length;i++){var r=ps[i].getBoundingClientRect();if(y<r.top+r.height/2){nx=ps[i];break}}
+  if(nx){if(drag.nextElementSibling!==nx)g.insertBefore(drag,nx)}else if(g.lastElementChild!==drag)g.appendChild(drag);mtLetters()}
+ function end(){if(!drag)return;document.removeEventListener("pointermove",move);document.removeEventListener("pointerup",end);document.removeEventListener("pointercancel",end);
+  drag.classList.remove("drg");drag=null;var n=[].map.call(g.children,function(p){return p.dataset.k});if(n.join()!==mtOrder.join()){mtOrder=n;saveMtOrder()}}
+ g.addEventListener("pointerdown",function(e){var h=e.target.closest(".dh");if(!h||!admin)return;e.preventDefault();drag=h.closest(".panel");drag.classList.add("drg");
+  document.addEventListener("pointermove",move);document.addEventListener("pointerup",end);document.addEventListener("pointercancel",end)})})();
+
+/* dokumentasi: foto <100 KB, resolusi dipertahankan, maksimal 100 foto */
+var dok=[],dkDb=false,DK_MAX=100,DK_BYTES=100*1024,dkBusy=false;
+function dkRender(){var a=!!admin,l=dok||[];$("#dkAdm").hidden=!(a&&dkDb);$("#dkWarn").hidden=!(a&&!dkDb);
+ $("#dkCnt").textContent=l.length?l.length+(a?" / "+DK_MAX:"")+" foto":"";
+ $("#dkGal").innerHTML=l.length?l.map(function(d){return '<figure><img loading="lazy" decoding="async" src="'+esc(d.url)+'" data-lb="'+esc(d.url)+'" alt="Dokumentasi Career Days">'+(a?'<button class="btn mg sm dx" type="button" data-dd="'+esc(d.id)+'">Hapus</button>':"")+'</figure>'}).join(""):'<p class="empty">Belum ada foto dokumentasi.</p>'}
+async function loadDok(){if(!sb)return;var r=await sb.from("dokumentasi").select("id,path,url,w,h,created_at").order("created_at",{ascending:false});dkDb=!r.error;if(dkDb)dok=r.data;dkRender()}
+function dkIsHeic(f){return /\.(heic|heif)$/i.test(f.name)||/hei[cf]/i.test(f.type)}
+function dkWebp(){try{var c=document.createElement("canvas");c.width=c.height=1;return c.toDataURL("image/webp").indexOf("data:image/webp")===0}catch(e){return false}}
+async function dkDecode(file){try{return await toImg(file)}catch(e){if(!dkIsHeic(file))throw e;
+ if(!window.heic2any)await loadScript("https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js");
+ var out=await heic2any({blob:file,toType:"image/jpeg",quality:0.95});return await toImg([].concat(out)[0])}}
+function dkEnc(im,w,h,q,type){return new Promise(function(ok){var c=document.createElement("canvas");c.width=w;c.height=h;var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);x.imageSmoothingQuality="high";x.drawImage(im,0,0,w,h);c.toBlob(ok,type,q)})}
+async function dkCompress(file){
+ var im=await dkDecode(file),W=im.naturalWidth||im.width,H=im.naturalHeight||im.height;
+ if(!dkIsHeic(file)&&file.size<=DK_BYTES&&/^image\/(jpeg|png|webp)$/.test(file.type))return {blob:file,w:W,h:H,scaled:false,ext:(file.type.split("/")[1]||"jpg").replace("jpeg","jpg")};
+ var type=dkWebp()?"image/webp":"image/jpeg",ext=type==="image/webp"?"webp":"jpg",cap=W*H>16e6?Math.sqrt(16e6/(W*H)):1,w=Math.round(W*cap),h=Math.round(H*cap),sc=cap<1;
+ var t=await dkEnc(im,w,h,0.92,type);if(t&&t.size<=DK_BYTES)return {blob:t,w:w,h:h,scaled:sc,ext:ext};
+ var lo=await dkEnc(im,w,h,0.3,type);
+ if(lo&&lo.size<=DK_BYTES){var a=0.3,b=0.92,best=lo;for(var i=0;i<7;i++){var m=(a+b)/2,u=await dkEnc(im,w,h,m,type);if(u&&u.size<=DK_BYTES){best=u;a=m}else b=m}return {blob:best,w:w,h:h,scaled:sc,ext:ext}}
+ var q=0.6,t0=await dkEnc(im,w,h,q,type),k=Math.min(0.95,Math.sqrt(DK_BYTES*0.9/t0.size));
+ for(var n=0;n<9;n++){var nw=Math.max(1,Math.round(w*k)),nh=Math.max(1,Math.round(h*k)),r=await dkEnc(im,nw,nh,q,type);if(r&&r.size<=DK_BYTES)return {blob:r,w:nw,h:nh,scaled:true,ext:ext};k*=0.88}
+ throw Error("Foto tidak dapat dikecilkan hingga di bawah 100 KB")}
+async function dkUpload(){if(!admin||!dkDb||dkBusy||!need())return;var inp=$("#dkFile"),fs=[].slice.call(inp.files);if(!fs.length){toast("Pilih foto terlebih dahulu",1);return}
+ var okT=function(f){return /\.(jpe?g|png|heic|heif)$/i.test(f.name)||/^image\/(jpeg|png|heic|heif)$/.test(f.type)},n0=fs.length;fs=fs.filter(okT);
+ if(fs.length<n0)toast((n0-fs.length)+" berkas dilewati (hanya JPG, JPEG, PNG, atau HEIC)",1);
+ var room=DK_MAX-dok.length;if(room<=0){toast("Batas "+DK_MAX+" foto sudah tercapai. Hapus beberapa foto lebih dulu.",1);return}
+ if(fs.length>room){toast("Hanya "+room+" foto pertama yang diunggah (batas total "+DK_MAX+" foto)",1);fs=fs.slice(0,room)}
+ if(!fs.length)return;dkBusy=true;var b=$("#dkUp"),pr=$("#dkProg"),done=0,fail=0,sc=0;b.disabled=true;
+ for(var i=0;i<fs.length;i++){pr.textContent="Memproses foto "+(i+1)+" dari "+fs.length+"…";
+  try{var c=await dkCompress(fs[i]);if(c.scaled)sc++;
+   var path=new Date().getFullYear()+"/"+(window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+i)+"."+(c.ext||"jpg");
+   var up=await sb.storage.from("dokumentasi").upload(path,c.blob,{contentType:c.blob.type||"image/jpeg",cacheControl:"31536000"});if(up.error)throw up.error;
+   var url=sb.storage.from("dokumentasi").getPublicUrl(path).data.publicUrl,ins=await sb.from("dokumentasi").insert({path:path,url:url,w:c.w,h:c.h});
+   if(ins.error){await sb.storage.from("dokumentasi").remove([path]);throw ins.error}done++}
+  catch(e){fail++;console.warn(e)}}
+ pr.textContent="";dkBusy=false;b.disabled=false;inp.value="";await loadDok();
+ toast(done+" foto terunggah"+(fail?", "+fail+" gagal":"")+(sc?" ("+sc+" foto diperkecil resolusinya karena terlalu besar untuk 100 KB)":""),fail?1:0)}
+$("#dkUp").addEventListener("click",dkUpload);
+$("#dkGal").addEventListener("click",async function(e){var im=e.target.closest("img[data-lb]");if(im){$("#lbI").src=im.dataset.lb;$("#lb").showModal();return}
+ var b=e.target.closest("button[data-dd]");if(!b||!admin||!need())return;
+ if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Yakin hapus?";setTimeout(function(){if(b.isConnected){b.dataset.c="";b.textContent="Hapus"}},4000);return}
+ var d=dok.filter(function(x){return String(x.id)===b.dataset.dd})[0],r=await sb.from("dokumentasi").delete().eq("id",b.dataset.dd);
+ if(r.error){toast("Gagal menghapus: "+r.error.message,1);return}if(d&&d.path)await sb.storage.from("dokumentasi").remove([d.path]);toast("Foto dihapus");loadDok()});
+$("#lbX").addEventListener("click",function(){$("#lb").close()});
+$("#lb").addEventListener("click",function(e){if(e.target===this)this.close()});
+
 /* init */
-route();applyCfg();renderStats({});mode();renderContent();renderMitra();
+route();applyCfg();renderStats({});mode();renderContent();renderMitra();dkRender();
 if(sb){
  sb.auth.onAuthStateChange(function(ev,s){setTimeout(function(){setAdmin(!!s,s&&s.user&&s.user.email)},0)});
- loadCfg();loadContent();loadMitra();loadStats();setInterval(loadStats,60000);
+ loadCfg();loadContent();loadMitra();loadMtOrder();loadDok();loadStats();setInterval(loadStats,60000);
 }
 </script>
 </body>
