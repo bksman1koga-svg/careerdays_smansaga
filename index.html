@@ -69,6 +69,17 @@ th,td{text-align:left;padding:12px 10px;border-bottom:1px solid rgba(79,70,229,.
 .toast.bad{border-color:rgba(220,38,38,.5);color:var(--bad)}
 .prev{display:flex;align-items:center;gap:14px}.prev img{width:80px;height:80px;object-fit:cover;border-radius:16px;border:1px solid var(--edge)}
 section[hidden],[hidden]{display:none!important}
+.mtitle{margin:0;font-size:24px;font-weight:800;color:var(--cy)}
+.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+@media(max-width:760px){.mgrid{grid-template-columns:1fr}}
+.mgrid h4{margin:18px 0 10px;color:var(--mg);font-size:15px}
+.mlist{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:m}
+.mlist li{counter-increment:m;display:flex;gap:12px;align-items:flex-start;background:var(--glass2);border:1px solid var(--edge);border-radius:14px;padding:10px 12px;overflow-wrap:anywhere}
+.mlist li::before{content:counter(m) ".";min-width:24px;font-weight:700;color:var(--mut)}
+.mlogo{flex:none;width:48px;height:48px;border-radius:10px;background:#fff;object-fit:contain;display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--cy)}
+.mbody{flex:1;min-width:0}.mbody p{margin:4px 0 0;font-size:13px;color:var(--mut)}.mbody a{color:var(--cy)}
+.mact{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+#mtPrev{object-fit:contain;background:#fff}
 @media(prefers-reduced-motion:reduce){body::before,body::after{animation:none}.btn{transition:none}}
 
 .ph2{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}.ph2 h3{margin:0!important}
@@ -97,6 +108,7 @@ textarea:focus{border-color:var(--cy);box-shadow:0 0 0 3px rgba(79,70,229,.2)}
   <a href="#agenda" data-v="agenda">Agenda</a>
   <a href="#tata-tertib" data-v="tata-tertib">Tata Tertib</a>
   <a href="#kehadiran" data-v="kehadiran">Daftar Kehadiran</a>
+  <a href="#mitra" data-v="mitra">Mitra Kerjasama</a>
   <a href="#pengaturan" data-v="pengaturan">Pengaturan</a>
 </nav>
 <div class="warn" id="warn" hidden>Supabase belum terhubung. Isi <b>SUPABASE_URL</b> dan <b>SUPABASE_ANON_KEY</b> di file <b>config.js</b>.</div>
@@ -131,8 +143,8 @@ textarea:focus{border-color:var(--cy);box-shadow:0 0 0 3px rgba(79,70,229,.2)}
     <h3>Isi Kehadiran</h3>
     <form id="f" autocomplete="off">
       <label class="full">Nama Lengkap<input name="nama" required maxlength="120"></label>
-      <label class="full">Keterangan<select name="ket" required><option value="">Pilih keterangan</option><option value="Pemateri Kelas">Pemateri Kelas (alumni)</option><option value="Pemateri Beasiswa">Pemateri Beasiswa (alumni)</option><option value="Instansi Dunia Kerja">Pemateri Instansi Dunia Kerja</option><option value="Instansi Pendidikan">Pemateri Instansi Pendidikan</option><option value="Instansi Non Pendidikan">Pemateri Instansi Non Pendidikan</option><option value="Instansi Kesehatan">Pemateri Instansi Kesehatan</option><option value="Instansi Kedinasan">Pemateri Instansi Kedinasan</option></select></label>
-      <label id="lKtm">Nomor Kartu Tanda Mahasiswa <small style="color:var(--mg)">(wajib untuk Pemateri Kelas &amp; Pemateri Beasiswa)</small><input name="ktm" inputmode="numeric" maxlength="40"></label>
+      <label class="full">Keterangan<select name="ket" required><option value="">Pilih keterangan</option><option value="Partisipan/Mentor Sharing">Partisipan/Mentor Sharing (alumni)</option><option value="Pemateri Kelas">Pemateri Kelas (alumni)</option><option value="Pemateri Beasiswa">Pemateri Beasiswa (alumni)</option><option value="Instansi Dunia Kerja">Pemateri Instansi Dunia Kerja</option><option value="Instansi Pendidikan">Pemateri Instansi Pendidikan</option><option value="Instansi Non Pendidikan">Pemateri Instansi Non Pendidikan</option><option value="Instansi Kesehatan">Pemateri Instansi Kesehatan</option><option value="Instansi Kedinasan">Pemateri Instansi Kedinasan</option></select></label>
+      <label id="lKtm">Nomor Kartu Tanda Mahasiswa <small style="color:var(--mg)">(wajib untuk Partisipan/Mentor Sharing, Pemateri Kelas &amp; Pemateri Beasiswa)</small><input name="ktm" inputmode="numeric" maxlength="40"></label>
       <label id="lAngS">Lulus/Angkatan<select name="angkatan" id="angkatan" required></select></label>
       <label id="lAngI" hidden>Lulus/Angkatan (isi manual)<input name="angkatanI" maxlength="40" placeholder="Contoh: 2018 atau Angkatan 36"></label>
       <label>WhatsApp<input name="wa" type="tel" required placeholder="08xxxxxxxxxx" pattern="[0-9+][0-9 +\-]{7,18}" title="Hanya angka, 8 sampai 19 digit"></label>
@@ -148,6 +160,15 @@ textarea:focus{border-color:var(--cy);box-shadow:0 0 0 3px rgba(79,70,229,.2)}
     <p class="note">Hanya terlihat oleh admin. Unduh data di menu Pengaturan sebelum menghapus; data yang dihapus tidak bisa dikembalikan.</p>
     <div class="tools"><input id="q" placeholder="Cari nama, perguruan tinggi, jurusan, atau keterangan" aria-label="Cari peserta"></div>
     <div class="tw"><table><thead><tr><th>Nama</th><th>KTM</th><th>Angkatan</th><th>WhatsApp</th><th>Region</th><th>Perguruan Tinggi / Jurusan</th><th>Keterangan</th><th>Aksi</th></tr></thead><tbody id="rows"></tbody></table></div>
+  </div>
+</section>
+
+<section id="mitra" hidden>
+  <div class="ph2"><h3 class="mtitle">Mitra Kerjasama</h3><button class="btn" type="button" id="mtAdd" hidden>+ Tambah mitra</button></div>
+  <p class="note" id="mtWarn" hidden>Tabel mitra belum dapat dimuat. Jalankan file supabase-update.sql agar mitra bisa diubah dan disimpan.</p>
+  <div class="mgrid">
+    <div class="panel"><h3>A. Perguruan Tinggi</h3><h4>Provinsi Lampung</h4><ol class="mlist" id="mtLam"></ol><h4>Luar Provinsi Lampung</h4><ol class="mlist" id="mtLuar"></ol></div>
+    <div class="panel"><h3>B. Lembaga Bimbingan Belajar (Bimbel)</h3><ol class="mlist" id="mtBim"></ol></div>
   </div>
 </section>
 
@@ -198,6 +219,15 @@ textarea:focus{border-color:var(--cy);box-shadow:0 0 0 3px rgba(79,70,229,.2)}
   <label class="full">Status Kehadiran<select name="hadir"><option value="0">Belum hadir</option><option value="1">Hadir</option></select></label>
   <div class="full row"><button class="btn" id="edS" type="submit">Simpan perubahan</button><button class="btn mg" id="edX" type="button">Batal</button></div>
 </form></dialog>
+<dialog id="mt"><h3 id="mtT">Tambah Mitra</h3>
+<form id="mtF" autocomplete="off">
+  <label class="full">Kategori<select name="kategori" required><option value="pt_lampung">Perguruan Tinggi – Provinsi Lampung</option><option value="pt_luar">Perguruan Tinggi – Luar Provinsi Lampung</option><option value="bimbel">Lembaga Bimbingan Belajar</option></select></label>
+  <label class="full">Nama Mitra<input name="nama" required maxlength="150"></label>
+  <label class="full">Keterangan (opsional)<textarea name="deskripsi" rows="6" maxlength="2000" placeholder="Fokus &amp; Metode: ...&#10;Target Peserta: ...&#10;Keunggulan Utama: ..."></textarea></label>
+  <label class="full">Logo (JPG, JPEG, PNG, atau HEIC)<input type="file" id="mtFile" accept=".jpg,.jpeg,.png,.heic,.heif,image/jpeg,image/png,image/heic,image/heif"></label>
+  <div class="full prev"><img id="mtPrev" alt="Pratinjau logo mitra" hidden><button class="btn mg sm" type="button" id="mtRm" hidden>Hapus logo</button></div>
+  <div class="full row"><button class="btn" id="mtS" type="submit">Simpan</button><button class="btn mg" id="mtX" type="button">Batal</button></div>
+</form></dialog>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -206,8 +236,8 @@ textarea:focus{border-color:var(--cy);box-shadow:0 0 0 3px rgba(79,70,229,.2)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
 <script src="config.js"></script>
 <script>
-var KET=[["Pemateri Kelas","--cy"],["Pemateri Beasiswa","--mg"],["Instansi Dunia Kerja","--yl"],["Instansi Pendidikan","--ok"],["Instansi Non Pendidikan","--cy"],["Instansi Kesehatan","--mg"],["Instansi Kedinasan","--cy"]];
-var VIEWS=["dashboard","sejarah","agenda","tata-tertib","kehadiran","pengaturan"];
+var KET=[["Partisipan/Mentor Sharing","--ok"],["Pemateri Kelas","--cy"],["Pemateri Beasiswa","--mg"],["Instansi Dunia Kerja","--yl"],["Instansi Pendidikan","--ok"],["Instansi Non Pendidikan","--cy"],["Instansi Kesehatan","--mg"],["Instansi Kedinasan","--cy"]];
+var VIEWS=["dashboard","sejarah","agenda","tata-tertib","kehadiran","mitra","pengaturan"];
 var $=function(s){return document.querySelector(s)};
 function esc(s){var d=document.createElement("div");d.textContent=s==null?"":s;return d.innerHTML}
 function toast(m,bad){var t=$("#toast");t.textContent=m;t.className="toast"+(bad?" bad":"");t.style.display="block";clearTimeout(t._t);t._t=setTimeout(function(){t.style.display="none"},3200)}
@@ -259,14 +289,14 @@ $("#s").addEventListener("submit",async function(e){e.preventDefault();if(!need(
  cfg={school:n.school,tag:n.tag,logo:n.logo};pendingLogo=null;applyCfg();toast("Pengaturan tersimpan")});
 
 /* form kehadiran */
-function needKtm(){var k=$("#f").ket.value;return k==="Pemateri Kelas"||k==="Pemateri Beasiswa"}
+function needKtm(){var k=$("#f").ket.value;return k==="Partisipan/Mentor Sharing"||k==="Pemateri Kelas"||k==="Pemateri Beasiswa"}
 function isInst(){return $("#f").ket.value.indexOf("Instansi")===0}
 function mode(){var f=$("#f"),inst=isInst();
  $("#lKtm").hidden=inst;$("#lAngS").hidden=inst;$("#lAngI").hidden=!inst;
  f.angkatan.required=!inst;f.angkatanI.required=inst;f.ktm.required=needKtm()}
 $("#f").ket.addEventListener("change",mode);
 $("#f").addEventListener("submit",async function(e){e.preventDefault();if(!need())return;var f=e.target,inst=isInst();
- if(needKtm()&&!f.ktm.value.trim()){toast("Pemateri wajib mengisi Nomor Kartu Tanda Mahasiswa",1);f.ktm.focus();return}
+ if(needKtm()&&!f.ktm.value.trim()){toast("Mentor/Pemateri wajib mengisi Nomor Kartu Tanda Mahasiswa",1);f.ktm.focus();return}
  var o={nama:f.nama.value.trim(),ktm:inst?null:(f.ktm.value.trim()||null),angkatan:inst?f.angkatanI.value.trim():f.angkatan.value,wa:f.wa.value.trim(),region:f.region.value,jenis:f.jenis.value,kampus:f.kampus.value.trim(),jurusan:f.jurusan.value.trim(),ket:f.ket.value};
  var b=$("#send");b.disabled=true;var r=await sb.from("attendees").insert(o);b.disabled=false;
  if(r.error){toast(r.error.code==="23514"?"Data belum sesuai ketentuan. Periksa isian KTM, angkatan, dan WhatsApp.":"Gagal mengirim: "+r.error.message,1);return}
@@ -312,14 +342,14 @@ $("#pdf").addEventListener("click",function(){exportData("pdf")});
 /* login admin */
 function setAdmin(v,email){admin=v;$("#adminChip").hidden=!v;$("#loginBox").hidden=v;$("#adminBox").hidden=!v;$("#listPanel").hidden=!v;
  $("#who").textContent=v?"Masuk sebagai "+(email||"admin"):"";if(v){loadRows()}else{rowsData=[];$("#rows").innerHTML="";$("#rows2").innerHTML=""}
- if(typeof renderContent==="function")renderContent()}
+ if(typeof renderContent==="function")renderContent();if(typeof renderMitra==="function"&&mitra)renderMitra()}
 $("#loginF").addEventListener("submit",async function(e){e.preventDefault();if(!need())return;var f=e.target;
  var r=await sb.auth.signInWithPassword({email:f.email.value.trim(),password:f.password.value});
  if(r.error){toast("Login gagal: email atau password salah",1);return}f.reset();toast("Berhasil masuk sebagai admin")});
 $("#logout").addEventListener("click",async function(){if(sb)await sb.auth.signOut();toast("Anda sudah keluar")});
 
 /* label keterangan (nilai di database tidak berubah) */
-function kl(k){var m={"Pemateri Kelas":"Pemateri Kelas (alumni)","Pemateri Beasiswa":"Pemateri Beasiswa (alumni)"};return m[k]||(String(k).indexOf("Instansi")===0?"Pemateri "+k:k)}
+function kl(k){var m={"Partisipan/Mentor Sharing":"Partisipan/Mentor Sharing (alumni)","Pemateri Kelas":"Pemateri Kelas (alumni)","Pemateri Beasiswa":"Pemateri Beasiswa (alumni)"};return m[k]||(String(k).indexOf("Instansi")===0?"Pemateri "+k:k)}
 
 /* konten yang dapat diubah admin: Sejarah, Agenda, Teknis, Jadwal Acara, Tata Tertib */
 var CT_DEF={"sejarah": "Sejarah Berdirinya Kampus Expo & Career Days SMA Negeri 1 Kota Gajah\n\nKampus Expo SMA Negeri 1 Kota Gajah lahir dari semangat kepedulian dan kebersamaan para alumni terhadap adik-adik kelasnya yang tengah mempersiapkan diri menuju jenjang pendidikan tinggi. Cikal bakal kegiatan ini bermula sekitar tahun 2011 atau 2012, ketika Pramudito Hutomo—alumni angkatan 2010 yang juga merupakan mantan Ketua OSIS SMA Negeri 1 Kota Gajah sekaligus mantan Ketua OSIS SMP Negeri 2 Kota Gajah—menggagas ide awal untuk mempertemukan para lulusan yang sudah berkuliah dengan siswa-siswi SMA Negeri 1 Kota Gajah.\n\nIde tersebut terinspirasi dari kegiatan serupa di Kota Jakarta yang telah lebih dulu memadukan ajang silaturahmi dengan berbagi informasi perkuliahan. Melalui inisiatif ini, SMA Negeri 1 Kota Gajah menjadi sekolah pelopor yang mengadakan kegiatan tersebut di Kabupaten Lampung Tengah, yang kemudian diikuti oleh sejumlah sekolah di Kota Bandar Lampung dan Kota Metro.\n\nGagasan tersebut selanjutnya dimotori oleh alumni angkatan 2010 dengan merangkul para alumni lintas angkatan, yakni lulusan tahun 2009, 2010, dan 2011 yang sedang menempuh studi di berbagai daerah di Indonesia. Pada awal penyelenggaraannya, kegiatan ini mengusung konsep pengelompokan berdasarkan region kampus dan digelar secara sederhana melalui stan-stan informasi. Tidak hanya terbatas pada universitas negeri dan swasta, perwakilan alumni yang hadir juga mencakup mahasiswa dari politeknik, sekolah tinggi, hingga akademi. Di setiap stan, para alumni memperkenalkan kampus masing-masing sekaligus berbagi pengalaman seputar kehidupan perkuliahan, jalur masuk perguruan tinggi, serta berbagai informasi penting yang dibutuhkan siswa.\n\nSeiring berjalannya waktu, Kampus Expo terus berkembang dengan cakupan perguruan tinggi yang semakin luas dari berbagai penjuru Indonesia. Dalam pelaksanaannya, kegiatan ini memanfaatkan slot waktu yang difasilitasi oleh pihak sekolah, yakni sekitar pukul 13.00 hingga 14.30 WIB. Meski berlangsung dalam durasi yang relatif singkat, acara ini terbukti efektif menjadi ruang bertukar wawasan dan pengalaman yang sangat bermanfaat bagi para siswa.\n\nSalah satu kekuatan utama yang menjaga keberlanjutan kegiatan ini adalah semangat kemandirian dan tradisi estafet antargenerasi. Pendanaannya bertumpu pada iuran pribadi para alumni yang didukung oleh berbagai pihak dan sponsor, dengan kepengurusan yang diteruskan secara bergantian dari angkatan ke angkatan setiap tahunnya.\n\nMemasuki tahun 2023, kegiatan ini bertransformasi menjadi Career Days. Cakupannya tidak lagi berfokus pada pengenalan dunia kampus semata, melainkan diperluas ke berbagai bidang karier dan profesi—mulai dari bidang kesehatan, pendidikan, nonpendidikan, hingga dunia kerja dan wirausaha. Kini, Career Days SMA Negeri 1 Kota Gajah tidak sekadar menjadi ajang pembuka wawasan masa depan bagi siswa, tetapi juga terus hidup sebagai wadah silaturahmi dan temu kangen alumni lintas generasi yang membuktikan bahwa ikatan dengan almamater tidak pernah berhenti setelah kelulusan.", "agenda": "Hari/Tanggal | Selasa–Rabu, 12–13 Januari 2027\nPukul | 07.30 – 15.30 WIB\nTempat | Kelas & Gedung Serbaguna SMAN 1 Kota Gajah", "teknis": "Teknis pelaksanaan akan diumumkan oleh panitia.", "tata": "# Petunjuk Teknis & Tata Tertib\nHarap dibaca sebelum hadir di SMAN 1 Kota Gajah.\n## Ketentuan Barang Bawaan (Barang yang Dilarang)\nSelama berada di lingkungan sekolah, alumni dilarang keras membawa, menggunakan, maupun menunjukkan:\n- **Rokok dan Vape:** segala jenis rokok konvensional, rokok elektrik (vape/pod), korek api, serta produk tembakau lainnya (lingkungan sekolah adalah Kawasan Tanpa Rokok).\n- **Minuman Keras & Zat Terlarang:** minuman beralkohol, narkotika, psikotropika, dan zat adiktif lainnya (NAPZA).\n- **Senjata & Benda Berbahaya:** senjata tajam, senjata api, petasan, kembang api, atau benda lain yang berpotensi membahayakan keamanan.\n- **Atribut Terlarang:** atribut organisasi/komunitas yang bertentangan dengan aturan sekolah, unsur SARA, pornografi, maupun atribut kampanye politik praktis.\n## Etika Berpakaian dan Penampilan\n- Wajib mengenakan pakaian yang sopan, rapi, dan tertutup (kemeja kampus atau almamater kampus).\n- Dilarang mengenakan celana pendek, celana robek (ripped jeans), pakaian ketat/transparan, serta sandal jepit.\n- Bagi alumni yang berambut panjang/diwarnai mencolok, diharapkan menatanya dengan rapi selama berada di area sekolah.\n## Etika Berinteraksi dan Konten Materi\n- Menjaga tutur kata yang santun dan menghindari penggunaan kata-kata kasar, umpatan, atau candaan yang merendahkan pihak tertentu.\n- Materi yang disampaikan berfokus pada motivasi, informasi perkuliahan, beasiswa, dan dunia kerja yang membangun semangat belajar siswa.\n- Dilarang mempromosikan produk komersial, pinjaman online, judi online, atau hal-hal yang merugikan siswa secara finansial maupun moral.\n## Ketertiban Area dan Kendaraan\n- Alumni wajib melapor di meja registrasi/pos keamanan saat tiba dan pulang, serta menunjukkan KTM.\n- Kendaraan bermotor wajib diparkir di area yang telah ditentukan panitia dan dilarang menggunakan knalpot brong (bising).\n- Menjaga kebersihan lingkungan sekolah dan tidak merusak fasilitas yang ada.\n- Sekolah tidak menyediakan lahan parkir di dalam sekolah.\n## Sanksi / Tindakan Panitia\nApabila ditemukan pelanggaran terhadap ketentuan di atas, panitia bersama pihak keamanan sekolah berhak melakukan teguran secara persuasif, melarang hadir di tahun berikutnya, mengamankan barang bawaan yang dilarang selama acara berlangsung, hingga mempersilakan yang bersangkutan untuk meninggalkan area sekolah.", "jadwal": "## Senin, 11 Januari 2027\n11.00 – 12.30 WIB | Persiapan Panitia | Panitia\n12.30 – 13.00 WIB | Pengondisian Peserta Kelas 12 | Panitia\n13.00 – 13.10 WIB | Pembukaan | Panitia\n13.00 – 13.15 WIB | Menyanyikan Lagu Indonesia Raya | Panitia\n13.15 – 13.20 WIB | Menyanyikan Mars SMA Negeri 1 Kota Gajah | Panitia\n13.20 – 13.30 WIB | Sambutan Ketua Pelaksana | Sukarman Hadi P., S.Pd., Gr.\n13.30 – 13.40 WIB | Sambutan Kepala Sekolah | R. Surya Damayanti, M.Pd.\n13.40 – 13.45 WIB | Do’a dan Penutup | Panitia\n13.45 – 14.00 WIB | Ice Breaking | Panitia\n14.00 – 14.45 WIB | Pemateri KIP Kuliah/Beasiswa Pendidikan Indonesia/Beasiswa Prestasi | Olvy Nanda Dewi, S.Kom.; Tiyas Ayu Upakarsih, M.B.A.\n14.45 – 16.30 WIB | Region Sumatera | Perguruan Tinggi Negeri/Swasta\n | Region Jabodetabek | Perguruan Tinggi Negeri/Swasta\n | Region Yogyakarta | Perguruan Tinggi Negeri/Swasta\n | Region Jawa Barat | Perguruan Tinggi Negeri/Swasta\n | Region Jawa Tengah | Perguruan Tinggi Negeri/Swasta\n | Region Jawa Timur & Bali | Perguruan Tinggi Negeri/Swasta\n## Selasa, 12 Januari 2027\n06.30 - 07.00 WIB | Persiapan Panitia | Panitia\n07.00 - 07.45 WIB | Pengondisian Peserta Kelas 12 | Panitia\n07.45 – 08.00 WIB | Ice Breaking | Panitia\n08.00 – 08.45 WIB | Pemateri Jalur Masuk Perguruan Tinggi | Tubagus Candra M., S.Pd., Gr.\n09.00 – 11.15 WIB | Pemateri Instansi Pendidikan | Tasya Juliana, S.Tr.IP.; Intan Rizqi Ramadhani, S.ST.\n | Pemateri Instansi Kedinasan |\n | Pemateri Instansi Kesehatan |\n11.15 – 12.45 WIB | Pemateri Instansi Dunia Kerja (Paragon Corp) | Yuka Elektra, S.T.P.\n12.45 – 13.15 WIB | Ishoma | Panitia & Peserta Didik Kelas 12\n13.15 – 15.00 WIB | Kunjungan Stan & Konsultasi Penjurusan | Peserta Didik Kelas 12\n15.00 WIB | Doa dan Penutup | Panitia"},CT={};
@@ -358,38 +388,4 @@ async function ctSave(k,val){if(!need())return false;
  var r=val===null?await sb.from("site_content").delete().eq("key",k):await sb.from("site_content").upsert({key:k,value:val,updated_at:new Date().toISOString()});
  if(r.error){toast(/site_content|relation|schema cache/i.test(r.error.message)?"Tabel site_content belum dibuat. Jalankan file supabase-site-content.sql di Supabase SQL Editor.":"Gagal menyimpan: "+r.error.message,1);return false}
  if(val===null)delete CT[k];else CT[k]=val;renderContent();return true}
-$("#ceS").addEventListener("click",async function(){if(!admin||!edKey)return;var v=ED[edKey].two?$("#ceA").value.trim()+"\n\n"+$("#ceC").value.trim():$("#ceC").value.replace(/\s+$/,"");
- if(!v.trim()){toast("Isi tidak boleh kosong. Gunakan Kembalikan ke bawaan bila ingin mengosongkan.",1);return}
- if(await ctSave(edKey,v)){$("#ce").close();toast("Perubahan tersimpan")}});
-$("#ceR").addEventListener("click",async function(){if(!admin||!edKey)return;var b=this;if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Klik lagi untuk mengembalikan";setTimeout(function(){b.dataset.c="";b.textContent="Kembalikan ke bawaan"},4000);return}
- b.dataset.c="";b.textContent="Kembalikan ke bawaan";if(await ctSave(edKey,null)){$("#ce").close();toast("Dikembalikan ke isi bawaan")}});
-$("#ceX").addEventListener("click",function(){$("#ce").close()});
-document.addEventListener("click",function(e){var b=e.target.closest("[data-edit]");if(b)ctOpen(b.dataset.edit)});
-async function loadContent(){if(!sb)return;var r=await sb.from("site_content").select("key,value");if(r.error||!r.data)return;r.data.forEach(function(x){if(CT_DEF[x.key]!=null)CT[x.key]=x.value});renderContent()}
-
-/* ubah data peserta (admin) */
-var edId=null;
-function edSel(n,src,val){var s=$("#edF")[n],h="";[].forEach.call($("#f")[src||n].options,function(o){if(o.value)h+='<option value="'+esc(o.value)+'">'+esc(o.textContent)+'</option>'});
- if(val&&h.indexOf('value="'+esc(val)+'"')<0)h+='<option value="'+esc(val)+'">'+esc(kl(val))+'</option>';s.innerHTML=h;s.value=val||""}
-function edOpen(id){var d=rowsData.filter(function(x){return x.id===id})[0],f=$("#edF");if(!d)return;edId=id;
- edSel("ket","ket",d.ket);edSel("region","region",d.region);edSel("jenis","jenis",d.jenis);
- $("#dlAng").innerHTML=[].map.call($("#angkatan").options,function(o){return o.value?'<option value="'+esc(o.value)+'">':""}).join("");
- f.nama.value=d.nama||"";f.ktm.value=d.ktm||"";f.angkatan.value=d.angkatan||"";f.wa.value=d.wa||"";f.kampus.value=d.kampus||"";f.jurusan.value=d.jurusan||"";f.hadir.value=d.hadir?"1":"0";
- $("#ed").showModal()}
-$("#edX").addEventListener("click",function(){$("#ed").close()});
-$("#edF").addEventListener("submit",async function(e){e.preventDefault();if(!admin||!need()||!edId)return;var f=e.target,inst=f.ket.value.indexOf("Instansi")===0;
- var o={nama:f.nama.value.trim(),ket:f.ket.value,ktm:inst?null:(f.ktm.value.trim()||null),angkatan:f.angkatan.value.trim(),wa:f.wa.value.trim(),region:f.region.value,jenis:f.jenis.value,kampus:f.kampus.value.trim(),jurusan:f.jurusan.value.trim(),hadir:f.hadir.value==="1"};
- if((o.ket==="Pemateri Kelas"||o.ket==="Pemateri Beasiswa")&&!o.ktm){toast("Pemateri wajib mengisi Nomor Kartu Tanda Mahasiswa",1);f.ktm.focus();return}
- var b=$("#edS");b.disabled=true;var r=await sb.from("attendees").update(o).eq("id",edId);b.disabled=false;
- if(r.error){toast(r.error.code==="23514"?"Data belum sesuai ketentuan. Periksa isian KTM, angkatan, dan WhatsApp.":"Gagal menyimpan: "+r.error.message,1);return}
- $("#ed").close();toast("Data peserta diperbarui");await loadRows();loadStats()});
-
-/* init */
-route();applyCfg();renderStats({});mode();renderContent();
-if(sb){
- sb.auth.onAuthStateChange(function(ev,s){setTimeout(function(){setAdmin(!!s,s&&s.user&&s.user.email)},0)});
- loadCfg();loadContent();loadStats();setInterval(loadStats,60000);
-}
-</script>
-</body>
-</html>
+$("#ceS").addEventListener("click",async function(){if(!admin||!edKey)return;var v=ED[edKey].two?$("#ceA").value.trim()+"\n\n"+$("#ceC").value.trim():$("#ceC").value.replace(/\s+
