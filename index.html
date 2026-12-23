@@ -388,4 +388,79 @@ async function ctSave(k,val){if(!need())return false;
  var r=val===null?await sb.from("site_content").delete().eq("key",k):await sb.from("site_content").upsert({key:k,value:val,updated_at:new Date().toISOString()});
  if(r.error){toast(/site_content|relation|schema cache/i.test(r.error.message)?"Tabel site_content belum dibuat. Jalankan file supabase-site-content.sql di Supabase SQL Editor.":"Gagal menyimpan: "+r.error.message,1);return false}
  if(val===null)delete CT[k];else CT[k]=val;renderContent();return true}
-$("#ceS").addEventListener("click",async function(){if(!admin||!edKey)return;var v=ED[edKey].two?$("#ceA").value.trim()+"\n\n"+$("#ceC").value.trim():$("#ceC").value.replace(/\s+
+$("#ceS").addEventListener("click",async function(){if(!admin||!edKey)return;var v=ED[edKey].two?$("#ceA").value.trim()+"\n\n"+$("#ceC").value.trim():$("#ceC").value.replace(/\s+$/,"");
+ if(!v.trim()){toast("Isi tidak boleh kosong. Gunakan Kembalikan ke bawaan bila ingin mengosongkan.",1);return}
+ if(await ctSave(edKey,v)){$("#ce").close();toast("Perubahan tersimpan")}});
+$("#ceR").addEventListener("click",async function(){if(!admin||!edKey)return;var b=this;if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Klik lagi untuk mengembalikan";setTimeout(function(){b.dataset.c="";b.textContent="Kembalikan ke bawaan"},4000);return}
+ b.dataset.c="";b.textContent="Kembalikan ke bawaan";if(await ctSave(edKey,null)){$("#ce").close();toast("Dikembalikan ke isi bawaan")}});
+$("#ceX").addEventListener("click",function(){$("#ce").close()});
+document.addEventListener("click",function(e){var b=e.target.closest("[data-edit]");if(b)ctOpen(b.dataset.edit)});
+async function loadContent(){if(!sb)return;var r=await sb.from("site_content").select("key,value");if(r.error||!r.data)return;r.data.forEach(function(x){if(CT_DEF[x.key]!=null)CT[x.key]=x.value});renderContent()}
+
+/* ubah data peserta (admin) */
+var edId=null;
+function edSel(n,src,val){var s=$("#edF")[n],h="";[].forEach.call($("#f")[src||n].options,function(o){if(o.value)h+='<option value="'+esc(o.value)+'">'+esc(o.textContent)+'</option>'});
+ if(val&&h.indexOf('value="'+esc(val)+'"')<0)h+='<option value="'+esc(val)+'">'+esc(kl(val))+'</option>';s.innerHTML=h;s.value=val||""}
+function edOpen(id){var d=rowsData.filter(function(x){return x.id===id})[0],f=$("#edF");if(!d)return;edId=id;
+ edSel("ket","ket",d.ket);edSel("region","region",d.region);edSel("jenis","jenis",d.jenis);
+ $("#dlAng").innerHTML=[].map.call($("#angkatan").options,function(o){return o.value?'<option value="'+esc(o.value)+'">':""}).join("");
+ f.nama.value=d.nama||"";f.ktm.value=d.ktm||"";f.angkatan.value=d.angkatan||"";f.wa.value=d.wa||"";f.kampus.value=d.kampus||"";f.jurusan.value=d.jurusan||"";f.hadir.value=d.hadir?"1":"0";
+ $("#ed").showModal()}
+$("#edX").addEventListener("click",function(){$("#ed").close()});
+$("#edF").addEventListener("submit",async function(e){e.preventDefault();if(!admin||!need()||!edId)return;var f=e.target,inst=f.ket.value.indexOf("Instansi")===0;
+ var o={nama:f.nama.value.trim(),ket:f.ket.value,ktm:inst?null:(f.ktm.value.trim()||null),angkatan:f.angkatan.value.trim(),wa:f.wa.value.trim(),region:f.region.value,jenis:f.jenis.value,kampus:f.kampus.value.trim(),jurusan:f.jurusan.value.trim(),hadir:f.hadir.value==="1"};
+ if((o.ket==="Partisipan/Mentor Sharing"||o.ket==="Pemateri Kelas"||o.ket==="Pemateri Beasiswa")&&!o.ktm){toast("Mentor/Pemateri wajib mengisi Nomor Kartu Tanda Mahasiswa",1);f.ktm.focus();return}
+ var b=$("#edS");b.disabled=true;var r=await sb.from("attendees").update(o).eq("id",edId);b.disabled=false;
+ if(r.error){toast(r.error.code==="23514"?"Data belum sesuai ketentuan. Periksa isian KTM, angkatan, dan WhatsApp.":"Gagal menyimpan: "+r.error.message,1);return}
+ $("#ed").close();toast("Data peserta diperbarui");await loadRows();loadStats()});
+
+/* mitra kerjasama */
+var MT_DEF=[{"id": "d0", "kategori": "pt_lampung", "nama": "Poltekkes Tanjung Karang", "deskripsi": "", "logo": "", "urutan": 1}, {"id": "d1", "kategori": "pt_lampung", "nama": "Institut Teknologi Sumatera", "deskripsi": "", "logo": "", "urutan": 2}, {"id": "d2", "kategori": "pt_lampung", "nama": "UIN Jurai Siwo Metro", "deskripsi": "", "logo": "", "urutan": 3}, {"id": "d3", "kategori": "pt_lampung", "nama": "UIN Raden Intan Lampung", "deskripsi": "", "logo": "", "urutan": 4}, {"id": "d4", "kategori": "pt_lampung", "nama": "Universitas Lampung", "deskripsi": "", "logo": "", "urutan": 5}, {"id": "d5", "kategori": "pt_lampung", "nama": "Universitas Terbuka", "deskripsi": "", "logo": "", "urutan": 6}, {"id": "d6", "kategori": "pt_lampung", "nama": "Darmawacana Metro", "deskripsi": "", "logo": "", "urutan": 7}, {"id": "d7", "kategori": "pt_lampung", "nama": "Universitas Maarif Lampung", "deskripsi": "", "logo": "", "urutan": 8}, {"id": "d8", "kategori": "pt_lampung", "nama": "Universitas Muhammadiyah Metro", "deskripsi": "", "logo": "", "urutan": 9}, {"id": "d9", "kategori": "pt_lampung", "nama": "Universitas Nahdlatul Ulama", "deskripsi": "", "logo": "", "urutan": 10}, {"id": "d10", "kategori": "pt_lampung", "nama": "IBI Darmajaya", "deskripsi": "", "logo": "", "urutan": 11}, {"id": "d11", "kategori": "pt_lampung", "nama": "Politeknik Kesuma Bangsa", "deskripsi": "", "logo": "", "urutan": 12}, {"id": "d12", "kategori": "pt_lampung", "nama": "Sekolah Tinggi Kesehatan Adila", "deskripsi": "", "logo": "", "urutan": 13}, {"id": "d13", "kategori": "pt_lampung", "nama": "Universitas Aisyiyah Pringsewu", "deskripsi": "", "logo": "", "urutan": 14}, {"id": "d14", "kategori": "pt_lampung", "nama": "Universitas Indonesia Mandiri", "deskripsi": "", "logo": "", "urutan": 15}, {"id": "d15", "kategori": "pt_lampung", "nama": "Universitas Mitra Indonesia", "deskripsi": "", "logo": "", "urutan": 16}, {"id": "d16", "kategori": "pt_lampung", "nama": "Universitas Muhammadiyah Pringsewu", "deskripsi": "", "logo": "", "urutan": 17}, {"id": "d17", "kategori": "pt_lampung", "nama": "Universitas Teknokrat", "deskripsi": "", "logo": "", "urutan": 18}, {"id": "d18", "kategori": "pt_luar", "nama": "Instiper Yogyakarta", "deskripsi": "", "logo": "", "urutan": 19}, {"id": "d19", "kategori": "pt_luar", "nama": "Institut Teknologi Petrolium Balongan Jawa Barat", "deskripsi": "", "logo": "", "urutan": 20}, {"id": "d20", "kategori": "pt_luar", "nama": "Universitas Ahmad Dahlan Yogyakarta", "deskripsi": "", "logo": "", "urutan": 21}, {"id": "d21", "kategori": "pt_luar", "nama": "Universitas Aisyiyah Yogyakarta", "deskripsi": "", "logo": "", "urutan": 22}, {"id": "d22", "kategori": "pt_luar", "nama": "Universitas Amikom Yogyakarta", "deskripsi": "", "logo": "", "urutan": 23}, {"id": "d23", "kategori": "pt_luar", "nama": "Universitas Budi Luhur Jakarta", "deskripsi": "", "logo": "", "urutan": 24}, {"id": "d24", "kategori": "pt_luar", "nama": "Universitas Jenderal A.Y. Bandung", "deskripsi": "", "logo": "", "urutan": 25}, {"id": "d25", "kategori": "pt_luar", "nama": "Universitas Jenderal A.Y. Cimahi", "deskripsi": "", "logo": "", "urutan": 26}, {"id": "d26", "kategori": "pt_luar", "nama": "Universitas Muhammadiyah Yogyakarta", "deskripsi": "", "logo": "", "urutan": 27}, {"id": "d27", "kategori": "pt_luar", "nama": "Universitas Prof. Dr. Uhamka Jakarta", "deskripsi": "", "logo": "", "urutan": 28}, {"id": "d28", "kategori": "pt_luar", "nama": "Universitas Santo Baromeus Yogyakarta", "deskripsi": "", "logo": "", "urutan": 29}, {"id": "d29", "kategori": "pt_luar", "nama": "Universitas Teknologi Digital Yogyakarta", "deskripsi": "", "logo": "", "urutan": 30}, {"id": "d30", "kategori": "pt_luar", "nama": "Universitas Telkom Bandung", "deskripsi": "", "logo": "", "urutan": 31}, {"id": "d31", "kategori": "pt_luar", "nama": "Universitas Yatsi Madani Tangerang", "deskripsi": "", "logo": "", "urutan": 32}, {"id": "d32", "kategori": "bimbel", "nama": "Ruangguru", "deskripsi": "Fokus & Metode: Bimbel berbasis aplikasi teknologi pendidikan (edtech) yang memadukan belajar mandiri digital dan kelas tatap muka/hybrid lewat [Brain Academy](https://www.brainacademy.id/).\nTarget Peserta: Siswa jenjang SD, SMP, SMA, hingga persiapan UTBK-SNBT.\nKeunggulan Utama: Akses video belajar beranimasi, bank soal lengkap di aplikasi [Ruangguru](https://www.ruangguru.com/), live teaching interaktif, serta fleksibilitas belajar kapan saja.", "logo": "", "urutan": 33}, {"id": "d33", "kategori": "bimbel", "nama": "Ganesha Operation (GO)", "deskripsi": "Fokus & Metode: Bimbel tatap muka (offline) konvensional dengan jaringan ratusan cabang fisik di seluruh Indonesia yang didukung aplikasi GO Expert.\nTarget Peserta: Siswa SD hingga SMA dengan fokus kuat pada persiapan masuk PTN dan Sekolah Kedinasan.\nKeunggulan Utama: Sistem belajar terstruktur, rumus cara cepat (The King), layanan konsultasi PR gratis di luar jam kelas (Tutorial Service Time), dan try out rutin berskala nasional.", "logo": "", "urutan": 34}, {"id": "d34", "kategori": "bimbel", "nama": "Genza Education", "deskripsi": "Fokus & Metode: Bimbel tatap muka modern yang mengombinasikan pengajaran di kelas kecil dengan sistem evaluasi berbasis teknologi (digital learning).\nTarget Peserta: Siswa SD, SMP, SMA, serta peserta persiapan UTBK-SNBT, Sekolah Kedinasan, dan CPNS.\nKeunggulan Utama: Suasana kelas yang lebih personal (kapasitas terbatas), pendampingan kesiapan mental ujian, serta layanan konsultasi pemilihan jurusan dan karier (G-Consult).", "logo": "", "urutan": 35}, {"id": "d35", "kategori": "bimbel", "nama": "Privat Al Faiz", "deskripsi": "Fokus & Metode: Bimbel intensif berbasis online (kelas live via Zoom, materi video YouTube, dan platform web [Privat Al Faiz](https://privatalfaiz.id/)) yang fokus pada tes berbasis komputer.\nTarget Peserta: Pejuang seleksi masuk perguruan tinggi (UTBK-SNBT), Sekolah Kedinasan, CPNS, dan BUMN.\nKeunggulan Utama: Gaya penyampaian materi yang santai dan mudah dipahami (terutama materi hitungan/TIU/penalaran kuantitatif), biaya relatif terjangkau, serta sistem Try Out berpenilaian IRT.", "logo": "", "urutan": 36}];
+var mitra=MT_DEF,mtDb=false,mtId=null,mtLogo="";
+function mtText(t){return inl(t).replace(/\[([^\]]+)\]\((https?:\/\/[^\s)"'<>]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>').replace(/(^|<br>)([^:<]{3,30}:)/g,"$1<b>$2</b>")}
+function okLogo(l){return /^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(l||"")}
+function mtItem(m){var logo=okLogo(m.logo)?'<img class="mlogo" src="'+m.logo+'" alt="">':'<span class="mlogo" aria-hidden="true">'+esc(m.nama.charAt(0))+'</span>';
+ return '<li>'+logo+'<div class="mbody"><b>'+esc(m.nama)+'</b>'+(m.deskripsi?'<p>'+mtText(m.deskripsi)+'</p>':"")+(admin&&mtDb?'<div class="mact"><button class="btn sm" type="button" data-me="'+esc(m.id)+'">Ubah</button><button class="btn mg sm" type="button" data-md="'+esc(m.id)+'">Hapus</button></div>':"")+'</div></li>'}
+function renderMitra(){[["pt_lampung","#mtLam"],["pt_luar","#mtLuar"],["bimbel","#mtBim"]].forEach(function(g){var r=mitra.filter(function(m){return m.kategori===g[0]});$(g[1]).innerHTML=r.length?r.map(mtItem).join(""):'<p class="empty">Belum ada mitra.</p>'});
+ $("#mtAdd").hidden=!(admin&&mtDb);$("#mtWarn").hidden=!(admin&&!mtDb)}
+async function loadMitra(){if(!sb)return;var r=await sb.from("mitra").select("*").order("urutan").order("created_at");mtDb=!r.error;if(mtDb)mitra=r.data;renderMitra()}
+function mtShow(){var ok=okLogo(mtLogo);$("#mtPrev").hidden=!ok;$("#mtRm").hidden=!ok;if(ok)$("#mtPrev").src=mtLogo}
+function mtOpen(m){mtId=m?m.id:null;var f=$("#mtF");f.reset();$("#mtT").textContent=m?"Ubah Mitra":"Tambah Mitra";
+ if(m){f.kategori.value=m.kategori;f.nama.value=m.nama;f.deskripsi.value=m.deskripsi||""}mtLogo=m&&m.logo||"";mtShow();$("#mt").showModal()}
+function loadScript(src){return new Promise(function(ok,no){var t=document.createElement("script");t.src=src;t.onload=ok;t.onerror=function(){t.remove();no()};document.head.appendChild(t)})}
+function toImg(blob){return new Promise(function(ok,no){var u=URL.createObjectURL(blob),im=new Image();im.onload=function(){URL.revokeObjectURL(u);ok(im)};im.onerror=function(){URL.revokeObjectURL(u);no()};im.src=u})}
+async function readLogo(file){var im;
+ try{im=await toImg(file)}catch(e){
+  if(!/\.(heic|heif)$/i.test(file.name)&&!/hei[cf]/.test(file.type))throw e;
+  if(!window.heic2any)await loadScript("https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js");
+  var out=await heic2any({blob:file,toType:"image/png"});im=await toImg([].concat(out)[0])}
+ var s=Math.min(1,160/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));c.getContext("2d").drawImage(im,0,0,c.width,c.height);return c.toDataURL("image/png")}
+$("#mtFile").addEventListener("change",async function(e){var i=e.target,f=i.files[0];if(!f)return;
+ if(!/\.(jpe?g|png|heic|heif)$/i.test(f.name)&&!/^image\/(jpeg|png|heic|heif)$/.test(f.type)){toast("Gunakan file JPG, JPEG, PNG, atau HEIC",1);i.value="";return}
+ var b=$("#mtS");b.disabled=true;
+ try{mtLogo=await readLogo(f);mtShow()}catch(x){toast("Logo tidak dapat dibaca. Coba ubah ke JPG atau PNG.",1);i.value=""}
+ b.disabled=false});
+$("#mtRm").addEventListener("click",function(){mtLogo="";$("#mtFile").value="";mtShow()});
+$("#mtX").addEventListener("click",function(){$("#mt").close()});
+$("#mtAdd").addEventListener("click",function(){mtOpen(null)});
+$("#mtF").addEventListener("submit",async function(e){e.preventDefault();if(!admin||!need())return;var f=e.target;
+ var o={kategori:f.kategori.value,nama:f.nama.value.trim(),deskripsi:f.deskripsi.value.trim(),logo:mtLogo};
+ if(!o.nama){toast("Nama mitra wajib diisi",1);return}
+ if(!mtId)o.urutan=mitra.reduce(function(a,m){return Math.max(a,m.urutan||0)},0)+1;
+ var b=$("#mtS");b.disabled=true;var r=await (mtId?sb.from("mitra").update(o).eq("id",mtId):sb.from("mitra").insert(o));b.disabled=false;
+ if(r.error){toast("Gagal menyimpan: "+r.error.message,1);return}$("#mt").close();toast("Mitra tersimpan");loadMitra()});
+$("#mitra").addEventListener("click",async function(e){var b=e.target.closest("button");if(!b||!admin)return;
+ if(b.dataset.me){mtOpen(mitra.filter(function(m){return String(m.id)===b.dataset.me})[0]);return}
+ if(!b.dataset.md)return;
+ if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Yakin hapus?";setTimeout(function(){if(b.isConnected){b.dataset.c="";b.textContent="Hapus"}},4000);return}
+ var r=await sb.from("mitra").delete().eq("id",b.dataset.md);if(r.error){toast("Gagal menghapus: "+r.error.message,1);return}toast("Mitra dihapus");loadMitra()});
+
+/* init */
+route();applyCfg();renderStats({});mode();renderContent();renderMitra();
+if(sb){
+ sb.auth.onAuthStateChange(function(ev,s){setTimeout(function(){setAdmin(!!s,s&&s.user&&s.user.email)},0)});
+ loadCfg();loadContent();loadMitra();loadStats();setInterval(loadStats,60000);
+}
+</script>
+</body>
+</html>
