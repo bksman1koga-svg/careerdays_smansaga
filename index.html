@@ -263,7 +263,7 @@ function toast(m,bad){var t=$("#toast");t.textContent=m;t.className="toast"+(bad
 
 var C=window.APP_CONFIG||{},sb=null,admin=false,rowsData=[],cfg={school:"SMAN 1 Kota Gajah",tag:"Career Days",logo:""},pendingLogo=null;
 var configured=C.SUPABASE_URL&&C.SUPABASE_ANON_KEY&&C.SUPABASE_URL.indexOf("YOUR-")<0&&C.SUPABASE_ANON_KEY.indexOf("YOUR-")<0;
-if(configured){try{sb=supabase.createClient(C.https://ID-PROYEK-ANDA.supabase.co,C.https://supabase.com/dashboard/project/ymfjbjuhbutjcwrtgtbl)}catch(e){sb=null}}
+if(configured){try{sb=supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY)}catch(e){sb=null}}
 if(!sb)$("#warn").hidden=false;
 function need(){if(!sb){toast("Supabase belum terhubung. Isi config.js terlebih dahulu.",1);return false}return true}
 
@@ -533,4 +533,19 @@ async function dkUpload(){if(!admin||!dkDb||dkBusy||!need())return;var inp=$("#d
  toast(done+" foto terunggah"+(fail?", "+fail+" gagal":"")+(sc?" ("+sc+" foto diperkecil resolusinya karena terlalu besar untuk 100 KB)":""),fail?1:0)}
 $("#dkUp").addEventListener("click",dkUpload);
 $("#dkGal").addEventListener("click",async function(e){var im=e.target.closest("img[data-lb]");if(im){$("#lbI").src=im.dataset.lb;$("#lb").showModal();return}
- var b=e.tar
+ var b=e.target.closest("button[data-dd]");if(!b||!admin||!need())return;
+ if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Yakin hapus?";setTimeout(function(){if(b.isConnected){b.dataset.c="";b.textContent="Hapus"}},4000);return}
+ var d=dok.filter(function(x){return String(x.id)===b.dataset.dd})[0],r=await sb.from("dokumentasi").delete().eq("id",b.dataset.dd);
+ if(r.error){toast("Gagal menghapus: "+r.error.message,1);return}if(d&&d.path)await sb.storage.from("dokumentasi").remove([d.path]);toast("Foto dihapus");loadDok()});
+$("#lbX").addEventListener("click",function(){$("#lb").close()});
+$("#lb").addEventListener("click",function(e){if(e.target===this)this.close()});
+
+/* init */
+route();applyCfg();renderStats({});mode();renderContent();renderMitra();dkRender();
+if(sb){
+ sb.auth.onAuthStateChange(function(ev,s){setTimeout(function(){setAdmin(!!s,s&&s.user&&s.user.email)},0)});
+ loadCfg();loadContent();loadMitra();loadMtOrder();loadDok();loadStats();setInterval(loadStats,60000);
+}
+</script>
+</body>
+</html>
