@@ -169,17 +169,34 @@ textarea:focus{border-color:var(--cy);box-shadow:0 0 0 3px rgba(79,70,229,.2)}
 
 <section id="alumni" hidden>
   <div class="panel">
-    <h3>Penelusuran Alumni</h3>
-    <p class="note">Pilih status Anda saat ini, lalu lengkapi isiannya. Data hanya dapat dilihat oleh panitia (admin).</p>
+    <h3 id="alJudul">Penelusuran Alumni</h3>
+    <p class="note">Pilih status Anda saat ini, lalu lengkapi isiannya. Nomor WhatsApp hanya dapat dilihat oleh admin. Buat PIN 6 angka agar data bisa diubah kembali.</p>
     <form id="alF" autocomplete="off">
       <label class="full">Status Saat Ini<select id="alSt" required></select></label>
       <div class="full" id="alFields" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px"></div>
-      <div class="full"><button class="btn" id="alS" type="submit" hidden>Kirim data</button></div>
+      <div class="full row"><button class="btn" id="alS" type="submit" hidden>Kirim data</button><button class="btn mg" id="alBatal" type="button" hidden>Batal ubah</button></div>
     </form>
   </div>
+  <div class="panel">
+    <h3>Ubah Data Saya</h3>
+    <p class="note">Masukkan nomor WhatsApp dan PIN. Jika data Anda belum punya PIN, masukkan nama lengkap persis seperti yang tercatat.</p>
+    <form id="alCari" autocomplete="off">
+      <label>WhatsApp<input name="cwa" type="tel" required></label>
+      <label>PIN atau Nama Lengkap<input name="ckunci" required maxlength="120"></label>
+      <div class="full"><button class="btn" type="submit">Cari data saya</button></div>
+    </form>
+    <div id="alMine"></div>
+  </div>
+  <div class="panel">
+    <h3>Daftar Alumni</h3>
+    <p class="note" id="alPCnt">Memuat data...</p>
+    <div class="tools"><select id="alPFl" aria-label="Saring status" style="max-width:280px"></select><input id="alPQ" placeholder="Cari nama, kampus, perusahaan..." aria-label="Cari alumni"></div>
+    <div class="tw" style="max-height:520px;overflow:auto"><table><thead><tr><th>No</th><th>Status</th><th>Nama</th><th>Angkatan</th><th>Rincian</th></tr></thead><tbody id="alPRows"></tbody></table></div>
+  </div>
   <div class="panel" id="alAdm" hidden>
-    <div class="ph2"><h3>Data Penelusuran Alumni</h3><button class="btn mg sm" type="button" id="alX">Unduh Excel</button></div>
+    <div class="ph2"><h3>Kelola Data (Admin)</h3><div class="row"><button class="btn sm" type="button" id="alTpl">Format Excel</button><button class="btn sm" type="button" id="alUp">Upload Excel</button><button class="btn mg sm" type="button" id="alX">Unduh Excel</button><input type="file" id="alFile" accept=".xlsx,.xls" hidden></div></div>
     <p class="note" id="alCnt"></p>
+    <div class="row" style="margin-bottom:14px"><select id="alTh" aria-label="Angkatan yang dihapus" style="max-width:220px"></select><button class="btn mg sm" type="button" id="alHt">Hapus angkatan ini</button></div>
     <div class="tools"><select id="alFl" aria-label="Saring status" style="max-width:280px"></select><input id="alQ" placeholder="Cari nama, kampus, perusahaan..." aria-label="Cari alumni"></div>
     <div class="tw" style="max-height:520px;overflow:auto"><table><thead><tr><th>No</th><th>Status</th><th>Nama</th><th>Angkatan</th><th>WhatsApp</th><th>Rincian</th><th>Aksi</th></tr></thead><tbody id="alRows"></tbody></table></div>
   </div>
@@ -569,48 +586,115 @@ var AL_TH=["tahun_masuk","Tahun Masuk","y"],AL=[
 ["akademi","Lembaga Khusus Militer/Kepolisian",[AL_TH,["akademi","Akademi",["Akademi Militer","Akademi Kepolisian"]]]],
 ["kedinasan","Kedinasan",[["sekolah","Sekolah Kedinasan",["STAN","IPDN","STIS","STMKG","STIN","SSN","POLTEKIM","POLTEKPIN","STTD"]],["kementerian","Kementerian/Lembaga","t"],["prodi","Program Studi/Jurusan","t"],["tahun_masuk","Tahun Masuk Pendidikan","y"],["jalur","Jalur Seleksi",["Ikatan Dinas","Jalur Pembibitan Daerah","Jalur Mandiri Kedinasan"]]]],
 ["nonkedinasan","Non-Kedinasan",[AL_TH,["sekolah","Sekolah Kedinasan",["Polbangtan","Poltek KP","Poltek STTT","STPN"]]]]];
-var alData=[];
+var AL_ANG=["2026/44","2025/43","2024/42","2023/41","2022/40","2021/39"];
+var AL_RAHASIA=["domisili","alamat"];
+var alData=[],alPubData=[],alEdit=null,alAuth=null,alMine=[];
 function alDef(k){return AL.filter(function(a){return a[0]===k})[0]}
+function alLabel(k){var d=alDef(k);return d?d[1]:k}
+function alOpts(list){return list.map(function(o){return '<option>'+esc(o)+'</option>'}).join("")}
 function alInput(f){var n=f[0],t=f[2],h;
- if(Array.isArray(t))h='<select name="'+n+'" required><option value="">Pilih</option>'+t.map(function(o){return '<option>'+esc(o)+'</option>'}).join("")+'</select>';
+ if(Array.isArray(t))h='<select name="'+n+'" required><option value="">Pilih</option>'+alOpts(t)+'</select>';
  else if(t==="a")h='<textarea name="'+n+'" rows="3" required maxlength="300"></textarea>';
  else if(t==="y")h='<input name="'+n+'" type="number" min="1980" max="2100" required inputmode="numeric">';
  else h='<input name="'+n+'" required maxlength="150">';
  return '<label>'+esc(f[1])+h+'</label>'}
-function alFields(){var d=alDef($("#alSt").value);$("#alS").hidden=!d;
- $("#alFields").innerHTML=d?'<label>Nama Lengkap<input name="nama" required maxlength="120"></label><label>Lulus SMA/Angkatan<input name="angkatan" required maxlength="40" placeholder="Contoh: 2020 atau Angkatan 38"></label><label>WhatsApp<input name="wa" type="tel" required placeholder="08xxxxxxxxxx" pattern="[0-9+][0-9 +\\-]{7,18}" title="Hanya angka, 8 sampai 19 digit"></label>'+d[2].map(alInput).join(""):""}
-function alDetail(r){var d=alDef(r.status);return (d?d[2]:[]).map(function(f){return [f[1],(r.data||{})[f[0]]||"-"]})}
-function alFiltered(){var s=$("#alFl").value,q=$("#alQ").value.toLowerCase();return alData.filter(function(r){return (!s||r.status===s)&&[r.nama,r.angkatan].concat(Object.values(r.data||{})).join(" ").toLowerCase().indexOf(q)>-1})}
-function alRender(){var r=alFiltered();$("#alCnt").textContent="Total "+alData.length+" data. "+AL.map(function(a){return a[1]+": "+alData.filter(function(x){return x.status===a[0]}).length}).join(" · ");
- $("#alRows").innerHTML=r.length?r.map(function(x,i){var d=alDef(x.status);return '<tr><td>'+(i+1)+'</td><td><span class="tag">'+esc(d?d[1]:x.status)+'</span></td><td>'+esc(x.nama)+'</td><td>'+esc(x.angkatan)+'</td><td>'+esc(x.wa)+'</td><td>'+alDetail(x).map(function(p){return '<b>'+esc(p[0])+':</b> '+esc(p[1])}).join("<br>")+'</td><td><button class="btn mg sm" type="button" data-ad="'+esc(x.id)+'">Hapus</button></td></tr>'}).join(""):'<tr><td colspan="7" class="empty">Belum ada data.</td></tr>'}
+function alFields(){var d=alDef($("#alSt").value);$("#alS").hidden=!d;$("#alS").textContent=alEdit?"Simpan perubahan":"Kirim data";
+ if(!d){$("#alFields").innerHTML="";return}
+ var baru=!alEdit||!alEdit.ada_pin;
+ $("#alFields").innerHTML='<label>Nama Lengkap<input name="nama" required maxlength="120"></label>'
+ +'<label>Lulus SMA/Angkatan<select name="angkatan" required><option value="">Pilih angkatan</option>'+alOpts(AL_ANG)+'<option value="lain">Lainnya (isi manual)</option></select></label>'
+ +'<label id="alLain" hidden>Angkatan (isi manual)<input name="angkatanL" maxlength="40" placeholder="Contoh: 2018/36"></label>'
+ +'<label>WhatsApp <small>(hanya terlihat oleh admin)</small><input name="wa" type="tel" required placeholder="08xxxxxxxxxx" pattern="[0-9+][0-9 +\\-]{7,18}" title="Hanya angka, 8 sampai 19 digit"></label>'
+ +d[2].map(alInput).join("")
+ +'<label>PIN Edit (6 angka)'+(baru?'':' <small>(kosongkan bila tidak diganti)</small>')+'<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" title="6 angka"'+(baru?' required':'')+'></label>'}
+function alAngkatan(){var f=$("#alF").elements;if(!f.angkatan)return;var l=f.angkatan.value==="lain";$("#alLain").hidden=!l;f.angkatanL.required=l}
+function alFill(r){var f=$("#alF").elements;$("#alSt").value=r.status;alFields();f=$("#alF").elements;
+ f.nama.value=r.nama;f.wa.value=r.wa;
+ if(AL_ANG.indexOf(r.angkatan)>-1)f.angkatan.value=r.angkatan;else{f.angkatan.value="lain";f.angkatanL.value=r.angkatan}
+ alAngkatan();alDef(r.status)[2].forEach(function(x){var v=(r.data||{})[x[0]]||"",el=f[x[0]];
+  if(el.tagName==="SELECT"&&v&&![].some.call(el.options,function(o){return o.value===v})){var o=document.createElement("option");o.textContent=v;el.appendChild(o)}el.value=v})}
+function alReset(){alEdit=null;$("#alF").reset();alFields();$("#alBatal").hidden=true;$("#alJudul").textContent="Penelusuran Alumni"}
+function alDetail(r,publik){var d=alDef(r.status);return (d?d[2]:[]).filter(function(f){return !publik||AL_RAHASIA.indexOf(f[0])<0}).map(function(f){return [f[1],(r.data||{})[f[0]]||"-"]})}
+function alHtml(r,publik){return alDetail(r,publik).map(function(p){return '<b>'+esc(p[0])+':</b> '+esc(p[1])}).join("<br>")||"-"}
+function alSaring(list,st,q,publik){q=q.toLowerCase();return list.filter(function(r){return (!st||r.status===st)&&[r.nama,r.angkatan].concat(alDetail(r,publik).map(function(p){return p[1]})).join(" ").toLowerCase().indexOf(q)>-1})}
+
+/* daftar publik, tanpa WhatsApp */
+function alPubRender(){var r=alSaring(alPubData,$("#alPFl").value,$("#alPQ").value,true);
+ $("#alPCnt").textContent=alPubData.length?r.length+" dari "+alPubData.length+" alumni":"Belum ada data alumni.";
+ $("#alPRows").innerHTML=r.length?r.map(function(x,i){return '<tr><td>'+(i+1)+'</td><td><span class="tag">'+esc(alLabel(x.status))+'</span></td><td>'+esc(x.nama)+'</td><td>'+esc(x.angkatan)+'</td><td>'+alHtml(x,true)+'</td></tr>'}).join(""):'<tr><td colspan="5" class="empty">Tidak ada data.</td></tr>'}
+async function alPub(){if(!sb)return;var r=await sb.rpc("alumni_publik");if(r.error){$("#alPCnt").textContent="Daftar alumni belum dapat dimuat.";return}alPubData=r.data||[];alPubRender()}
+
+/* admin */
+function alRender(){var r=alSaring(alData,$("#alFl").value,$("#alQ").value,false);$("#alCnt").textContent="Total "+alData.length+" data. "+AL.map(function(a){return a[1]+": "+alData.filter(function(x){return x.status===a[0]}).length}).join(" · ");
+ var th=$("#alTh").value,list=alData.map(function(x){return x.angkatan}).filter(function(v,i,a){return a.indexOf(v)===i}).sort().reverse();
+ $("#alTh").innerHTML='<option value="">Pilih angkatan</option>'+alOpts(list);if(list.indexOf(th)>-1)$("#alTh").value=th;
+ $("#alRows").innerHTML=r.length?r.map(function(x,i){return '<tr><td>'+(i+1)+'</td><td><span class="tag">'+esc(alLabel(x.status))+'</span></td><td>'+esc(x.nama)+'</td><td>'+esc(x.angkatan)+'</td><td>'+esc(x.wa)+'</td><td>'+alHtml(x)+'</td><td><button class="btn mg sm" type="button" data-ad="'+esc(x.id)+'">Hapus</button> '+(x.pin_hash?'<button class="btn sm" type="button" data-ap="'+esc(x.id)+'">Reset PIN</button>':'')+'</td></tr>'}).join(""):'<tr><td colspan="7" class="empty">Belum ada data.</td></tr>'}
 async function alLoad(){$("#alAdm").hidden=!admin;if(!admin){alData=[];$("#alRows").innerHTML="";return}
  var r=await sb.from("alumni").select("*").order("created_at",{ascending:false}).limit(5000);
  if(r.error){$("#alCnt").textContent="Tabel alumni belum dapat dimuat. Jalankan file supabase-alumni.sql di Supabase SQL Editor.";return}alData=r.data;alRender()}
-(function(){var o=AL.map(function(a){return '<option value="'+a[0]+'">'+esc(a[1])+'</option>'}).join("");$("#alSt").innerHTML='<option value="">Pilih status</option>'+o;$("#alFl").innerHTML='<option value="">Semua status</option>'+o})();
-$("#alSt").addEventListener("change",alFields);
+function alSegar(){alPub();if(admin)alLoad()}
+function alYakin(b,teks){if(b.dataset.c==="1"){b.dataset.c="";b.textContent=b.dataset.t;return true}b.dataset.t=b.textContent;b.dataset.c="1";b.textContent=teks;setTimeout(function(){if(b.isConnected&&b.dataset.c==="1"){b.dataset.c="";b.textContent=b.dataset.t}},4000);return false}
+
+/* Excel */
+function alSheet(n){return n.replace(/[\\\/?*\[\]:]/g,"-").slice(0,31)}
+function alHead(a){return ["Nama Lengkap","Angkatan","WhatsApp"].concat(a[2].map(function(f){return f[1]}))}
+function alBuku(isi,nama){var wb=XLSX.utils.book_new();AL.forEach(function(a){var rows=isi(a);if(rows)XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([alHead(a)].concat(rows)),alSheet(a[1]))});XLSX.writeFile(wb,nama)}
+function alNorm(v){return String(v==null?"":v).trim()}
+async function alImport(file){var wb=XLSX.read(await file.arrayBuffer(),{type:"array"}),baru=[],lewat=0;
+ var kunci=function(x){return [x.status,x.nama.toLowerCase(),x.wa.replace(/\D/g,"").replace(/^62/,"0")].join("|")},ada={};alData.forEach(function(x){ada[kunci(x)]=1});
+ wb.SheetNames.forEach(function(sn){var sd=AL.filter(function(a){return alSheet(a[1]).toLowerCase()===sn.trim().toLowerCase()})[0];
+  XLSX.utils.sheet_to_json(wb.Sheets[sn],{defval:""}).forEach(function(row){var m={};Object.keys(row).forEach(function(k){m[k.trim().toLowerCase()]=alNorm(row[k])});
+   var st=alNorm(m.status).toLowerCase(),a=st?AL.filter(function(x){return x[1].toLowerCase()===st||x[0]===st})[0]:sd;
+   var wa=alNorm(m.whatsapp).replace(/[^0-9+]/g,"");if(/^8/.test(wa))wa="0"+wa;
+   var o={status:a&&a[0],nama:alNorm(m["nama lengkap"]).slice(0,120),angkatan:alNorm(m.angkatan||m["lulus sma/angkatan"]).slice(0,40),wa:wa,data:{}};
+   if(!a||!o.nama||!o.angkatan||wa.length<8||wa.length>19){lewat++;return}
+   var thn=AL_ANG.filter(function(v){return v.indexOf(o.angkatan+"/")===0})[0];if(thn)o.angkatan=thn;
+   a[2].forEach(function(f){var v=m[f[1].toLowerCase()]||"";if(Array.isArray(f[2]))v=f[2].filter(function(p){return p.toLowerCase()===v.toLowerCase()})[0]||v;o.data[f[0]]=v.slice(0,300)});
+   if(ada[kunci(o)]||JSON.stringify(o.data).length>3000){lewat++;return}ada[kunci(o)]=1;baru.push(o)})});
+ var n=0;for(var i=0;i<baru.length;i+=200){var r=await sb.from("alumni").insert(baru.slice(i,i+200));if(r.error){toast("Gagal setelah "+n+" data: "+r.error.message,1);break}n+=Math.min(200,baru.length-i)}
+ if(n===baru.length)toast(n+" data diimpor"+(lewat?", "+lewat+" baris dilewati (tidak lengkap atau sudah ada)":""),n?0:1);alSegar()}
+
+(function(){var o=AL.map(function(a){return '<option value="'+a[0]+'">'+esc(a[1])+'</option>'}).join("");$("#alSt").innerHTML='<option value="">Pilih status</option>'+o;["#alFl","#alPFl"].forEach(function(s){$(s).innerHTML='<option value="">Semua status</option>'+o})})();
+$("#alSt").addEventListener("change",function(){var f=$("#alF").elements,s={};[].forEach.call(f,function(el){if(el.name)s[el.name]=el.value});alFields();
+ ["nama","angkatan","angkatanL","wa","pin"].forEach(function(n){if(f[n]&&s[n]!==undefined)f[n].value=s[n]});alAngkatan()});
+$("#alF").addEventListener("change",function(e){if(e.target.name==="angkatan")alAngkatan()});
 $("#alFl").addEventListener("change",alRender);$("#alQ").addEventListener("input",alRender);
-$("#alF").addEventListener("submit",async function(e){e.preventDefault();if(!need())return;var f=e.target,d=alDef($("#alSt").value);if(!d)return;
- var o={status:d[0],nama:f.elements.nama.value.trim(),angkatan:f.elements.angkatan.value.trim(),wa:f.elements.wa.value.trim(),data:{}};
- d[2].forEach(function(x){o.data[x[0]]=f.elements[x[0]].value.trim()});
- if(!o.nama){toast("Nama wajib diisi",1);return}
- var b=$("#alS");b.disabled=true;var r=await sb.from("alumni").insert(o);b.disabled=false;
- if(r.error){toast("Gagal mengirim: "+r.error.message,1);return}
- f.reset();alFields();toast("Data tersimpan. Terima kasih!");if(admin)alLoad()});
-$("#alRows").addEventListener("click",async function(e){var b=e.target.closest("button[data-ad]");if(!b||!admin)return;
- if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Yakin hapus?";setTimeout(function(){if(b.isConnected){b.dataset.c="";b.textContent="Hapus"}},4000);return}
- var r=await sb.from("alumni").delete().eq("id",b.dataset.ad);if(r.error){toast("Gagal menghapus: "+r.error.message,1);return}toast("Data dihapus");alLoad()});
-$("#alX").addEventListener("click",function(){if(!admin||!alData.length){toast("Belum ada data untuk diunduh",1);return}var wb=XLSX.utils.book_new();
- AL.forEach(function(a){var r=alData.filter(function(x){return x.status===a[0]});if(!r.length)return;
-  var h=["Nama Lengkap","Angkatan","WhatsApp"].concat(a[2].map(function(f){return f[1]}),["Waktu Isi"]);
-  var rows=r.map(function(x){return [x.nama,x.angkatan,x.wa].concat(alDetail(x).map(function(p){return p[1]}),[new Date(x.created_at).toLocaleString("id-ID")])});
-  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([h].concat(rows)),a[1].replace(/[\\\/?*\[\]:]/g,"-").slice(0,31))});
- XLSX.writeFile(wb,"penelusuran-alumni.xlsx")});
+$("#alPFl").addEventListener("change",alPubRender);$("#alPQ").addEventListener("input",alPubRender);
+$("#alBatal").addEventListener("click",alReset);
+$("#alF").addEventListener("submit",async function(e){e.preventDefault();if(!need())return;var f=e.target.elements,d=alDef($("#alSt").value);if(!d)return;
+ var o={p_status:d[0],p_nama:f.nama.value.trim(),p_angkatan:f.angkatan.value==="lain"?f.angkatanL.value.trim():f.angkatan.value,p_wa:f.wa.value.trim(),p_data:{},p_pin:f.pin.value};
+ d[2].forEach(function(x){o.p_data[x[0]]=f[x[0]].value.trim()});
+ if(!o.p_nama||!o.p_angkatan){toast("Nama dan angkatan wajib diisi",1);return}
+ if(alEdit){o.p_id=alEdit.id;o.p_wa_lama=alAuth.wa;o.p_kunci=alAuth.kunci}
+ var b=$("#alS");b.disabled=true;var r=await sb.rpc(alEdit?"alumni_ubah":"alumni_kirim",o);b.disabled=false;
+ if(r.error){toast("Gagal menyimpan: "+r.error.message,1);return}
+ if(alEdit&&r.data!=="ok"){toast(r.data,1);return}
+ toast(alEdit?"Perubahan tersimpan":"Data tersimpan. Ingat PIN Anda untuk mengubah data.");alReset();$("#alMine").innerHTML="";alSegar()});
+$("#alCari").addEventListener("submit",async function(e){e.preventDefault();if(!need())return;var f=e.target.elements,a={wa:f.cwa.value.trim(),kunci:f.ckunci.value.trim()};
+ var r=await sb.rpc("alumni_buka",{p_wa:a.wa,p_kunci:a.kunci});if(r.error){toast("Gagal mencari: "+r.error.message,1);return}
+ alAuth=a;alMine=r.data||[];
+ $("#alMine").innerHTML=alMine.length?alMine.map(function(x,i){return '<div class="row" style="justify-content:space-between;margin-top:10px"><span><b>'+esc(x.nama)+'</b> · '+esc(alLabel(x.status))+' · '+esc(x.angkatan)+'</span><button class="btn sm" type="button" data-au="'+i+'">Ubah</button></div>'}).join(""):'<p class="note" style="margin-top:10px">Data tidak ditemukan. Periksa nomor dan PIN. Setelah 5 kali salah, tunggu 15 menit atau hubungi admin.</p>'});
+$("#alMine").addEventListener("click",function(e){var b=e.target.closest("button[data-au]");if(!b)return;alEdit=alMine[+b.dataset.au];alFill(alEdit);$("#alBatal").hidden=false;$("#alJudul").textContent="Ubah Data Alumni";$("#alJudul").scrollIntoView({behavior:"smooth"})});
+$("#alRows").addEventListener("click",async function(e){var b=e.target.closest("button");if(!b||!admin)return;var r;
+ if(b.dataset.ad){if(!alYakin(b,"Yakin hapus?"))return;r=await sb.from("alumni").delete().eq("id",b.dataset.ad)}
+ else if(b.dataset.ap){if(!alYakin(b,"Yakin reset?"))return;r=await sb.from("alumni").update({pin_hash:null,salah:0,kunci_sampai:null}).eq("id",b.dataset.ap)}else return;
+ if(r.error){toast("Gagal: "+r.error.message,1);return}toast(b.dataset.ad?"Data dihapus":"PIN direset. Alumni masuk memakai nama lengkap.");alSegar()});
+$("#alHt").addEventListener("click",async function(){var v=$("#alTh").value,n=alData.filter(function(x){return x.angkatan===v}).length;if(!admin)return;
+ if(!v){toast("Pilih angkatan yang akan dihapus",1);return}if(!alYakin(this,"Klik lagi: hapus "+n+" data "+v))return;
+ var r=await sb.from("alumni").delete().eq("angkatan",v);if(r.error){toast("Gagal menghapus: "+r.error.message,1);return}toast("Data angkatan "+v+" dihapus");alSegar()});
+$("#alTh").addEventListener("change",function(){var b=$("#alHt");b.dataset.c="";b.textContent="Hapus angkatan ini"});
+$("#alX").addEventListener("click",function(){if(!admin||!alData.length){toast("Belum ada data untuk diunduh",1);return}
+ alBuku(function(a){var r=alData.filter(function(x){return x.status===a[0]});return r.length?r.map(function(x){return [x.nama,x.angkatan,x.wa].concat(alDetail(x).map(function(p){return p[1]}))}):null},"penelusuran-alumni.xlsx")});
+$("#alTpl").addEventListener("click",function(){alBuku(function(){return []},"format-alumni.xlsx")});
+$("#alUp").addEventListener("click",function(){if(admin)$("#alFile").click()});
+$("#alFile").addEventListener("change",async function(){var f=this.files[0];if(!f||!admin||!need())return;var b=$("#alUp");b.disabled=true;
+ try{await alImport(f)}catch(e){toast("File tidak dapat dibaca. Gunakan format Excel yang disediakan.",1)}b.disabled=false;this.value=""});
 
 /* init */
 route();applyCfg();renderStats({});mode();renderContent();renderMitra();dkRender();
 if(sb){
  sb.auth.onAuthStateChange(function(ev,s){setTimeout(function(){setAdmin(!!s,s&&s.user&&s.user.email)},0)});
- loadCfg();loadContent();loadMitra();loadMtOrder();loadDok();loadStats();setInterval(loadStats,60000);
+ loadCfg();loadContent();loadMitra();alPub();loadMtOrder();loadDok();loadStats();setInterval(loadStats,60000);
 }
 </script>
 </body>
