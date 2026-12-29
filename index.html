@@ -283,6 +283,7 @@ textarea:focus{border-color:var(--cy);box-shadow:0 0 0 3px rgba(79,70,229,.2)}
   <div class="full row"><button class="btn" id="mtS" type="submit">Simpan</button><button class="btn mg" id="mtX" type="button">Batal</button></div>
 </form></dialog>
 <dialog id="lb"><img id="lbI" alt="Dokumentasi Career Days" style="width:100%;border-radius:14px"><div class="row" style="margin-top:12px"><button class="btn mg" id="lbX" type="button">Tutup</button></div></dialog>
+<dialog id="dbl"><h3 id="dblT"></h3><p class="note">Periksa daftar ini. Nama yang sama bisa saja orang yang berbeda.</p><ul id="dblL" style="max-height:45vh;overflow:auto;padding-left:20px"></ul><form method="dialog" class="row"><button class="btn" value="lewati">Lewati yang dobel</button><button class="btn mg" value="semua">Unggah semua</button><button class="btn sm" value="batal" style="background:#64748b;box-shadow:none">Batal</button></form></dialog>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -630,29 +631,70 @@ function alRender(){var r=alSaring(alData,$("#alFl").value,$("#alQ").value,false
  $("#alTh").innerHTML='<option value="">Pilih angkatan</option>'+alOpts(list);if(list.indexOf(th)>-1)$("#alTh").value=th;
  $("#alRows").innerHTML=r.length?r.map(function(x,i){return '<tr><td>'+(i+1)+'</td><td><span class="tag">'+esc(alLabel(x.status))+'</span></td><td>'+esc(x.nama)+'</td><td>'+esc(x.angkatan)+'</td><td>'+esc(x.wa)+'</td><td>'+alHtml(x)+'</td><td><button class="btn mg sm" type="button" data-ad="'+esc(x.id)+'">Hapus</button> '+(x.pin_hash?'<button class="btn sm" type="button" data-ap="'+esc(x.id)+'">Reset PIN</button>':'')+'</td></tr>'}).join(""):'<tr><td colspan="7" class="empty">Belum ada data.</td></tr>'}
 async function alLoad(){$("#alAdm").hidden=!admin;if(!admin){alData=[];$("#alRows").innerHTML="";return}
- var r=await sb.from("alumni").select("*").order("created_at",{ascending:false}).limit(5000);
- if(r.error){$("#alCnt").textContent="Tabel alumni belum dapat dimuat. Jalankan file supabase-alumni.sql di Supabase SQL Editor.";return}alData=r.data;alRender()}
+ var r,semua=[];do{r=await sb.from("alumni").select("*").order("created_at",{ascending:false}).order("id").range(semua.length,semua.length+999);if(r.error)break;semua=semua.concat(r.data)}while(r.data.length===1000);
+ if(r.error){$("#alCnt").textContent="Tabel alumni belum dapat dimuat. Jalankan file supabase-alumni.sql di Supabase SQL Editor.";return}alData=semua;alRender()}
 function alSegar(){alPub();if(admin)alLoad()}
 function alYakin(b,teks){if(b.dataset.c==="1"){b.dataset.c="";b.textContent=b.dataset.t;return true}b.dataset.t=b.textContent;b.dataset.c="1";b.textContent=teks;setTimeout(function(){if(b.isConnected&&b.dataset.c==="1"){b.dataset.c="";b.textContent=b.dataset.t}},4000);return false}
 
-/* Excel */
+/* Excel: judul kolom, nama sheet, dan isian dibuat longgar */
 function alSheet(n){return n.replace(/[\\\/?*\[\]:]/g,"-").slice(0,31)}
 function alHead(a){return ["Nama Lengkap","Angkatan","WhatsApp"].concat(a[2].map(function(f){return f[1]}))}
 function alBuku(isi,nama){var wb=XLSX.utils.book_new();AL.forEach(function(a){var rows=isi(a);if(rows)XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([alHead(a)].concat(rows)),alSheet(a[1]))});XLSX.writeFile(wb,nama)}
 function alNorm(v){return String(v==null?"":v).trim()}
-async function alImport(file){var wb=XLSX.read(await file.arrayBuffer(),{type:"array"}),baru=[],lewat=0;
- var kunci=function(x){return [x.status,x.nama.toLowerCase(),x.wa.replace(/\D/g,"").replace(/^62/,"0")].join("|")},ada={};alData.forEach(function(x){ada[kunci(x)]=1});
- wb.SheetNames.forEach(function(sn){var sd=AL.filter(function(a){return alSheet(a[1]).toLowerCase()===sn.trim().toLowerCase()})[0];
-  XLSX.utils.sheet_to_json(wb.Sheets[sn],{defval:""}).forEach(function(row){var m={};Object.keys(row).forEach(function(k){m[k.trim().toLowerCase()]=alNorm(row[k])});
-   var st=alNorm(m.status).toLowerCase(),a=st?AL.filter(function(x){return x[1].toLowerCase()===st||x[0]===st})[0]:sd;
-   var wa=alNorm(m.whatsapp).replace(/[^0-9+]/g,"");if(/^8/.test(wa))wa="0"+wa;
-   var o={status:a&&a[0],nama:alNorm(m["nama lengkap"]).slice(0,120),angkatan:alNorm(m.angkatan||m["lulus sma/angkatan"]).slice(0,40),wa:wa,data:{}};
-   if(!a||!o.nama||!o.angkatan||wa.length<8||wa.length>19){lewat++;return}
-   var thn=AL_ANG.filter(function(v){return v.indexOf(o.angkatan+"/")===0})[0];if(thn)o.angkatan=thn;
-   a[2].forEach(function(f){var v=m[f[1].toLowerCase()]||"";if(Array.isArray(f[2]))v=f[2].filter(function(p){return p.toLowerCase()===v.toLowerCase()})[0]||v;o.data[f[0]]=v.slice(0,300)});
-   if(ada[kunci(o)]||JSON.stringify(o.data).length>3000){lewat++;return}ada[kunci(o)]=1;baru.push(o)})});
- var n=0;for(var i=0;i<baru.length;i+=200){var r=await sb.from("alumni").insert(baru.slice(i,i+200));if(r.error){toast("Gagal setelah "+n+" data: "+r.error.message,1);break}n+=Math.min(200,baru.length-i)}
- if(n===baru.length)toast(n+" data diimpor"+(lewat?", "+lewat+" baris dilewati (tidak lengkap atau sudah ada)":""),n?0:1);alSegar()}
+function alKey(v){return alNorm(v).toLowerCase().replace(/[^a-z0-9]/g,"")}
+function alNamaKey(v){return alNorm(v).toLowerCase().replace(/[^\p{L}\p{N} ]/gu," ").replace(/\s+/g," ").trim()}
+var AL_ALIAS={nama:["namalengkap","nama","namaalumni","namasiswa","namapesertadidik","namamahasiswa","name"],
+ angkatan:["angkatan","lulussmaangkatan","lulusangkatan","tahunlulus","lulus","tahunangkatan","lulussma"],
+ wa:["whatsapp","nowhatsapp","nomorwhatsapp","wa","nowa","nomorwa","nohp","nomorhp","hp","notelp","notelepon","telepon"],
+ status:["status","statussaatini","keterangan"],
+ kampus:["namaperguruantinggi","perguruantinggi","kampus","universitas","namakampus","namauniversitas","ptn","pt","diterimadi"],
+ prodi:["programstudi","prodi","jurusan","programstudijurusan"],
+ tahun_masuk:["tahunmasuk","tahunmasukkuliah","tahunmasukpendidikan"],
+ jalur:["jalurmasuk","jalur","jalurseleksi"],
+ beasiswa:["statusbeasiswa","beasiswa"],
+ perusahaan:["namaperusahaaninstansilembaga","perusahaan","instansi","tempatkerja","namaperusahaan"],
+ usaha:["namausahabrand","namausaha","usaha","brand"]};
+function alCari(m,nama,label){var k=[alKey(label||"")].concat(AL_ALIAS[nama]||[]);for(var i=0;i<k.length;i++){if(k[i]&&m[k[i]])return m[k[i]]}return ""}
+function alTebakStatus(t){var k=alKey(t);if(!k)return "";
+ var d=AL.filter(function(a){return alKey(a[0])===k||alKey(a[1])===k||alKey(alSheet(a[1]))===k})[0];if(d)return d[0];
+ var p=[["nonkedinasan",/nonkedinasan/],["gapyear",/gapyear|belumbekerja/],["wirausaha",/wirausaha|wiraswasta/],["kedinasan",/kedinasan/],["akademi",/akademi(militer|kepolisian)|akmil|akpol/],["tnipolri",/tni|polri/],["kuliah",/kuliah|mahasiswa/],["bekerja",/bekerja|karyawan/]];
+ for(var i=0;i<p.length;i++)if(p[i][1].test(k))return p[i][0];return ""}
+function alBaca(wb){var hasil=[],tanpaNama=0;
+ wb.SheetNames.forEach(function(sn){var g=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:""}),h=-1;
+  for(var i=0;i<Math.min(g.length,20);i++){if(g[i].some(function(c){return AL_ALIAS.nama.indexOf(alKey(c))>-1})){h=i;break}}
+  if(h<0){tanpaNama+=g.filter(function(r){return r.join("").trim()}).length;return}
+  var head=g[h].map(alKey);
+  g.slice(h+1).forEach(function(row){if(!row.join("").trim())return;
+   var m={};head.forEach(function(k,j){if(k&&!m[k])m[k]=alNorm(row[j])});
+   var nama=alCari(m,"nama").slice(0,120);if(!nama){tanpaNama++;return}
+   var st=alTebakStatus(alCari(m,"status"))||alTebakStatus(sn);
+   if(!st)st=alCari(m,"kampus")||alCari(m,"prodi")?"kuliah":alCari(m,"perusahaan")?"bekerja":alCari(m,"usaha")?"wirausaha":"kuliah";
+   var ang=alCari(m,"angkatan").slice(0,40);
+   var thn=AL_ANG.filter(function(v){var p=v.split("/");return ang===p[0]||ang===p[1]})[0];
+   var wa=alCari(m,"wa").replace(/[^0-9+]/g,"").slice(0,19);if(/^8/.test(wa))wa="0"+wa;
+   var o={status:st,nama:nama,angkatan:thn||ang||"-",wa:wa,data:{}};
+   alDef(st)[2].forEach(function(f){var v=alCari(m,f[0],f[1]);if(Array.isArray(f[2]))v=f[2].filter(function(p){return alKey(p)===alKey(v)})[0]||v;o.data[f[0]]=v.slice(0,200)});
+   hasil.push(o)})});
+ return {hasil:hasil,tanpaNama:tanpaNama}}
+/* pisahkan nama yang sudah ada di data atau muncul dua kali di file */
+function alPisah(hasil,lama){var ada=new Map(),baru=[],dobel=[];lama.forEach(function(x){ada.set(alNamaKey(x.nama),x)});
+ hasil.forEach(function(o){var k=alNamaKey(o.nama),x=ada.get(k);if(x)dobel.push({o:o,lama:x});else{baru.push(o);ada.set(k,o)}});
+ return {baru:baru,dobel:dobel}}
+function alTanya(dobel){return new Promise(function(ok){var d=$("#dbl");
+ $("#dblT").textContent=dobel.length+" nama sudah ada atau tertulis dua kali";
+ $("#dblL").innerHTML=dobel.map(function(x){return '<li><b>'+esc(x.o.nama)+'</b> ('+esc(alLabel(x.o.status))+') — sudah ada: '+esc(alLabel(x.lama.status))+', angkatan '+esc(x.lama.angkatan)+'</li>'}).join("");
+ d.returnValue="";d.onclose=function(){ok(d.returnValue||"batal")};d.showModal()})}
+async function alImport(file){var wb=XLSX.read(await file.arrayBuffer(),{type:"array"}),b=alBaca(wb);
+ if(!b.hasil.length){toast("Tidak ada data terbaca. Pastikan ada kolom berjudul Nama atau Nama Lengkap.",1);return}
+ await alLoad();
+ var p=alPisah(b.hasil,alData),kirim=p.baru,lewat=0;
+ if(p.dobel.length){var j=await alTanya(p.dobel);if(j==="batal"){toast("Upload dibatalkan",1);return}
+  if(j==="semua")kirim=b.hasil;else lewat=p.dobel.length}
+ var n=0,gagal=0,pesan="";
+ for(var i=0;i<kirim.length;i+=200){var bagian=kirim.slice(i,i+200),r=await sb.from("alumni").insert(bagian);
+  if(!r.error){n+=bagian.length;continue}
+  for(var k=0;k<bagian.length;k++){var s=await sb.from("alumni").insert(bagian[k]);if(s.error){gagal++;pesan=s.error.message}else n++}}
+ toast(n+" data diimpor"+(lewat?", "+lewat+" nama dobel dilewati":"")+(b.tanpaNama?", "+b.tanpaNama+" baris tanpa nama dilewati":"")+(gagal?", "+gagal+" ditolak database: "+pesan:""),gagal||!n?1:0);alSegar()}
 
 (function(){var o=AL.map(function(a){return '<option value="'+a[0]+'">'+esc(a[1])+'</option>'}).join("");$("#alSt").innerHTML='<option value="">Pilih status</option>'+o;["#alFl","#alPFl"].forEach(function(s){$(s).innerHTML='<option value="">Semua status</option>'+o})})();
 $("#alSt").addEventListener("change",function(){var f=$("#alF").elements,s={};[].forEach.call(f,function(el){if(el.name)s[el.name]=el.value});alFields();
@@ -666,7 +708,10 @@ $("#alF").addEventListener("submit",async function(e){e.preventDefault();if(!nee
  d[2].forEach(function(x){o.p_data[x[0]]=f[x[0]].value.trim()});
  if(!o.p_nama||!o.p_angkatan){toast("Nama dan angkatan wajib diisi",1);return}
  if(alEdit){o.p_id=alEdit.id;o.p_wa_lama=alAuth.wa;o.p_kunci=alAuth.kunci}
- var b=$("#alS");b.disabled=true;var r=await sb.rpc(alEdit?"alumni_ubah":"alumni_kirim",o);b.disabled=false;
+ var b=$("#alS");b.disabled=true;
+ if(!alEdit){await alPub();var sama=alPubData.filter(function(x){return alNamaKey(x.nama)===alNamaKey(o.p_nama)});
+  if(sama.length&&!window.confirm("Nama \""+o.p_nama+"\" sudah terdaftar:\n"+sama.map(function(x){return "- "+alLabel(x.status)+", angkatan "+x.angkatan}).join("\n")+"\n\nJika ini Anda, tekan Batal lalu pakai menu Ubah Data Saya.\nTetap kirim sebagai data baru?")){b.disabled=false;return}}
+ var r=await sb.rpc(alEdit?"alumni_ubah":"alumni_kirim",o);b.disabled=false;
  if(r.error){toast("Gagal menyimpan: "+r.error.message,1);return}
  if(alEdit&&r.data!=="ok"){toast(r.data,1);return}
  toast(alEdit?"Perubahan tersimpan":"Data tersimpan. Ingat PIN Anda untuk mengubah data.");alReset();$("#alMine").innerHTML="";alSegar()});
