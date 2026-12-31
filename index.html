@@ -69,6 +69,7 @@ th,td{text-align:left;padding:12px 10px;border-bottom:1px solid rgba(79,70,229,.
 .toast.bad{border-color:rgba(220,38,38,.5);color:var(--bad)}
 .prev{display:flex;align-items:center;gap:14px}.prev img{width:80px;height:80px;object-fit:cover;border-radius:16px;border:1px solid var(--edge)}
 section[hidden],[hidden]{display:none!important}
+tr.grp td{background:rgba(79,70,229,.13);border-top:2px solid rgba(79,70,229,.3);line-height:1.55}tr.grp b{color:var(--cy);font-size:15px}tr.grp span{color:var(--mut);font-size:13px;font-weight:500}
 .mtitle{margin:0;font-size:24px;font-weight:800;color:var(--cy)}
 .mgrid{display:grid;grid-template-columns:1fr;gap:18px;align-items:start}
 .dh{display:none;width:30px;height:30px;margin-right:8px;border-radius:9px;background:var(--glass2);border:1px solid var(--edge);align-items:center;justify-content:center;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;color:var(--mut);vertical-align:middle}.adm .dh{display:inline-flex}.panel.drg{opacity:.88;outline:2px dashed var(--cy);cursor:grabbing}
@@ -190,6 +191,7 @@ textarea:focus{border-color:var(--cy);box-shadow:0 0 0 3px rgba(79,70,229,.2)}
   <div class="panel">
     <h3>Daftar Alumni</h3>
     <p class="note" id="alPCnt">Memuat data...</p>
+    <p class="note" id="alPSum" style="color:var(--tx);font-weight:600"></p>
     <div class="tools"><select id="alPFl" aria-label="Saring status" style="max-width:280px"></select><input id="alPQ" placeholder="Cari nama, kampus, perusahaan..." aria-label="Cari alumni"></div>
     <div class="tw" style="max-height:520px;overflow:auto"><table><thead><tr><th>No</th><th>Status</th><th>Nama</th><th>Angkatan</th><th>Rincian</th></tr></thead><tbody id="alPRows"></tbody></table></div>
   </div>
@@ -619,19 +621,39 @@ function alFill(r){var f=$("#alF").elements;$("#alSt").value=r.status;alFields()
 function alReset(){alEdit=null;$("#alF").reset();alFields();$("#alBatal").hidden=true;$("#alJudul").textContent="Penelusuran Alumni"}
 function alDetail(r,publik){var d=alDef(r.status);return (d?d[2]:[]).filter(function(f){return !publik||AL_RAHASIA.indexOf(f[0])<0}).map(function(f){return [f[1],(r.data||{})[f[0]]||"-"]})}
 function alHtml(r,publik){return alDetail(r,publik).map(function(p){return '<b>'+esc(p[0])+':</b> '+esc(p[1])}).join("<br>")||"-"}
-function alSaring(list,st,q,publik){q=q.toLowerCase();return urut(list).filter(function(r){return (!st||r.status===st)&&[r.nama,r.angkatan].concat(alDetail(r,publik).map(function(p){return p[1]})).join(" ").toLowerCase().indexOf(q)>-1})}
+/* ringkasan status, urutan angkatan lalu kampus yang sama, dan judul per angkatan */
+function alRingkas(list){var c={};list.forEach(function(x){c[x.status]=(c[x.status]||0)+1});return "Total "+list.length+" data. "+AL.map(function(a){return a[1]+": "+(c[a[0]]||0)}).join(" · ")}
+function alNm(s){return alNorm(s).toLowerCase().replace(/[^a-z0-9]+/g," ").trim()}
+function alRin(x){var d=x.data||{};return alNm(d.kampus||d.perusahaan||d.usaha||d.lembaga||d.akademi||d.sekolah||d.kementerian||"")}
+function alGK(x){return angTahun(x.angkatan)||("s:"+x.angkatan)}
+function alUrutAl(list){var si={};AL.forEach(function(a,i){si[a[0]]=i});
+ return list.slice().sort(function(x,y){var ya=angTahun(x.angkatan),yb=angTahun(y.angkatan);
+  if(ya!==yb)return yb-ya;if(!ya&&x.angkatan!==y.angkatan)return String(x.angkatan).localeCompare(String(y.angkatan));
+  var kx=x.status==="kuliah",ky=y.status==="kuliah";if(kx!==ky)return kx?-1:1;
+  if(!kx&&x.status!==y.status)return si[x.status]-si[y.status];
+  var a=alRin(x),b=alRin(y);if(a!==b){if(!a)return 1;if(!b)return -1;return a.localeCompare(b,"id")}
+  return String(x.nama).localeCompare(String(y.nama),"id")})}
+function alGrup(r,all,cols,baris){var cnt={},lab={},tamp={};
+ all.forEach(function(x){var k=alGK(x),c=cnt[k]=cnt[k]||{n:0};c.n++;c[x.status]=(c[x.status]||0)+1;if(lab[k]===undefined||(/\//.test(x.angkatan)&&!/\//.test(lab[k])))lab[k]=x.angkatan});
+ r.forEach(function(x){var k=alGK(x);tamp[k]=(tamp[k]||0)+1});
+ var h="",last=null,no=0;
+ r.forEach(function(x){var k=alGK(x);if(k!==last){last=k;no=0;var c=cnt[k]||{n:0};
+  h+='<tr class="grp"><td colspan="'+cols+'"><b>Angkatan '+esc(lab[k]!==undefined?lab[k]:x.angkatan)+'</b><br><span>Total '+c.n+' data. '+AL.map(function(a){return a[1]+': '+(c[a[0]]||0)}).join(' · ')+(tamp[k]!==c.n?' (ditampilkan '+tamp[k]+')':'')+'</span></td></tr>'}
+  h+=baris(x,++no)});return h}
+function alSaring(list,st,q,publik){q=q.toLowerCase();return alUrutAl(list).filter(function(r){return (!st||r.status===st)&&[r.nama,r.angkatan].concat(alDetail(r,publik).map(function(p){return p[1]})).join(" ").toLowerCase().indexOf(q)>-1})}
 
 /* daftar publik, tanpa WhatsApp */
 function alPubRender(){var r=alSaring(alPubData,$("#alPFl").value,$("#alPQ").value,true);
  $("#alPCnt").textContent=alPubData.length?r.length+" dari "+alPubData.length+" alumni":"Belum ada data alumni.";
- $("#alPRows").innerHTML=r.length?r.map(function(x,i){return '<tr><td>'+(i+1)+'</td><td><span class="tag">'+esc(alLabel(x.status))+'</span></td><td>'+esc(x.nama)+'</td><td>'+esc(x.angkatan)+'</td><td>'+alHtml(x,true)+'</td></tr>'}).join(""):'<tr><td colspan="5" class="empty">Tidak ada data.</td></tr>'}
+ $("#alPSum").textContent=alPubData.length?alRingkas(alPubData):"";
+ $("#alPRows").innerHTML=r.length?alGrup(r,alPubData,5,function(x,i){return '<tr><td>'+i+'</td><td><span class="tag">'+esc(alLabel(x.status))+'</span></td><td>'+esc(x.nama)+'</td><td>'+esc(x.angkatan)+'</td><td>'+alHtml(x,true)+'</td></tr>'}):'<tr><td colspan="5" class="empty">Tidak ada data.</td></tr>'}
 async function alPub(){if(!sb)return;var r=await sb.rpc("alumni_publik");if(r.error){$("#alPCnt").textContent="Daftar alumni belum dapat dimuat.";return}alPubData=r.data||[];alPubRender()}
 
 /* admin */
-function alRender(){var r=alSaring(alData,$("#alFl").value,$("#alQ").value,false);$("#alCnt").textContent="Total "+alData.length+" data. "+AL.map(function(a){return a[1]+": "+alData.filter(function(x){return x.status===a[0]}).length}).join(" · ");
+function alRender(){var r=alSaring(alData,$("#alFl").value,$("#alQ").value,false);$("#alCnt").textContent=alRingkas(alData);
  var th=$("#alTh").value,list=alData.map(function(x){return x.angkatan}).filter(function(v,i,a){return a.indexOf(v)===i}).sort(function(a,b){return angTahun(b)-angTahun(a)});
  $("#alTh").innerHTML='<option value="">Pilih angkatan</option>'+alOpts(list);if(list.indexOf(th)>-1)$("#alTh").value=th;
- $("#alRows").innerHTML=r.length?r.map(function(x,i){return '<tr><td>'+(i+1)+'</td><td><span class="tag">'+esc(alLabel(x.status))+'</span></td><td>'+esc(x.nama)+'</td><td>'+esc(x.angkatan)+'</td><td>'+esc(x.wa)+'</td><td>'+alHtml(x)+'</td><td><button class="btn mg sm" type="button" data-ad="'+esc(x.id)+'">Hapus</button>'+'</td></tr>'}).join(""):'<tr><td colspan="7" class="empty">Belum ada data.</td></tr>'}
+ $("#alRows").innerHTML=r.length?alGrup(r,alData,7,function(x,i){return '<tr><td>'+i+'</td><td><span class="tag">'+esc(alLabel(x.status))+'</span></td><td>'+esc(x.nama)+'</td><td>'+esc(x.angkatan)+'</td><td>'+esc(x.wa)+'</td><td>'+alHtml(x)+'</td><td><button class="btn mg sm" type="button" data-ad="'+esc(x.id)+'">Hapus</button></td></tr>'}):'<tr><td colspan="7" class="empty">Belum ada data.</td></tr>'}
 async function alLoad(){$("#alAdm").hidden=!admin;if(!admin){alData=[];$("#alRows").innerHTML="";return}
  var r,semua=[];do{r=await sb.from("alumni").select("*").order("created_at",{ascending:false}).order("id").range(semua.length,semua.length+999);if(r.error)break;semua=semua.concat(r.data)}while(r.data.length===1000);
  if(r.error){$("#alCnt").textContent="Tabel alumni belum dapat dimuat. Jalankan file supabase-alumni.sql di Supabase SQL Editor.";return}alData=semua;alRender()}
